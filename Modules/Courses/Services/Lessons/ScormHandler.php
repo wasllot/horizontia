@@ -36,9 +36,10 @@ class ScormHandler implements LessonHandler
         }
 
         $path = $file->storeAs('scorm_temp', \Illuminate\Support\Str::uuid() . '.zip', getPrivateDisk());
-        $entry = (new ScormService())->processScormZip($path, $lesson->id);
+        $scorm = new ScormService();
+        $entry = $scorm->processScormZip($path, $lesson->id);
         if (!$entry) {
-            throw ValidationException::withMessages(['content.scorm' => 'Paquete SCORM no válido: no se encontró el punto de entrada (imsmanifest.xml o index.html) o contiene archivos no permitidos.']);
+            throw ValidationException::withMessages(['content.scorm' => 'Paquete SCORM no válido: ' . ($scorm->lastError ?: 'no se encontró el punto de entrada (imsmanifest.xml o index.html) o contiene archivos no permitidos.')]);
         }
 
         return ['media_path' => $entry, 'article_content' => null, 'content_length' => (int) ($data['duration'] ?? 0)];

@@ -8,6 +8,12 @@ use Illuminate\Support\Facades\Log;
 
 class ScormService
 {
+    /** Why the last processScormZip() call returned null, to tell the instructor something more useful than "invalid". */
+    public ?string $lastError = null;
+
+    private const ERR_NO_ENTRY = 'No se encontró la página de inicio del paquete (imsmanifest.xml con una página válida, o index.html).';
+    private const ERR_UNREADABLE = 'No se pudo leer el archivo .zip (puede estar dañado o incompleto).';
+
     /**
      * Extract a SCORM zip file and find its entry point.
      *
@@ -25,6 +31,7 @@ class ScormService
         }
 
         $uploadDisk = getStorageDisk();
+        $this->lastError = null;
 
         $zip = new ZipArchive;
 
@@ -51,10 +58,12 @@ class ScormService
             }
 
             Log::error("SCORM entry point not found for curriculum $curriculumId");
+            $this->lastError = $this->lastError ?? self::ERR_NO_ENTRY;
             return null;
         }
 
         Log::error("Failed to open SCORM zip file: $absoluteZipPath");
+        $this->lastError = self::ERR_UNREADABLE;
         return null;
     }
 
@@ -62,7 +71,7 @@ class ScormService
     public const ALLOWED_EXTENSIONS = [
         'html', 'htm', 'xhtml', 'js', 'mjs', 'css', 'json', 'xml', 'xsd', 'dtd', 'txt', 'md', 'csv', 'map', 'vtt', 'srt',
         'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico', 'bmp',
-        'mp3', 'mp4', 'webm', 'ogg', 'ogv', 'wav', 'm4a', 'm4v', 'mov',
+        'mp3', 'mpga', 'mp2', 'aac', 'oga', 'opus', 'weba', 'flac', 'mp4', 'webm', 'ogg', 'ogv', 'wav', 'm4a', 'm4v', 'mov',
         'woff', 'woff2', 'ttf', 'otf', 'eot', 'pdf', 'swf', 'wasm',
     ];
     public const MAX_ENTRIES = 8000;
@@ -77,6 +86,7 @@ class ScormService
     {
         if ($zip->numFiles > self::MAX_ENTRIES) {
             Log::warning('SCORM package rejected: too many entries (' . $zip->numFiles . ')');
+            $this->lastError = 'El paquete tiene demasiados archivos (máximo ' . self::MAX_ENTRIES . ').';
             return false;
         }
 
@@ -87,11 +97,13 @@ class ScormService
             $name = str_replace('\\', '/', (string) $stat['name']);
             if ($name === '' || str_contains($name, "\0") || str_starts_with($name, '/') || preg_match('~(^|/)\.\.(/|$)~', $name) || preg_match('~^[A-Za-z]:~', $name)) {
                 Log::warning("SCORM package rejected: unsafe entry name [$name]");
+                $this->lastError = 'El paquete contiene rutas no seguras y fue rechazado.';
                 return false;
             }
             $total += (int) $stat['size'];
             if ($total > self::MAX_UNCOMPRESSED_BYTES) {
                 Log::warning('SCORM package rejected: uncompressed size too large');
+                $this->lastError = 'El paquete descomprimido supera los ' . (self::MAX_UNCOMPRESSED_BYTES / 1024 / 1024) . ' MB permitidos.';
                 return false;
             }
 
@@ -135,8 +147,14 @@ class ScormService
         $manifestPath = $extractPath . '/imsmanifest.xml';
         if (file_exists($manifestPath)) {
             $entryPoint = $this->parseManifestForEntryPoint($manifestPath);
-            if ($entryPoint) {
-                return ltrim($entryPoint, '/');
+            $entryPoint = $entryPoint ? ltrim($entryPoint, '/') : null;
+            // The href may carry a query string (index.html?mode=x); only the file part must exist on disk.
+            $entryFile = $entryPoint ? strtok($entryPoint, '?#') : null;
+            if ($entryFile && is_file($extractPath . '/' . $entryFile)) {
+                return $entryPoint;
+            }
+            if ($entryFile) {
+                $this->lastError = 'La página de inicio del manifiesto (' . $entryFile . ') no existe o es de un tipo no permitido.';
             }
         }
 
@@ -168,6 +186,7 @@ class ScormService
             $zip = new ZipArchive;
             if ($zip->open($tmpZip) !== true) {
                 Log::error("Failed to open SCORM zip file: $zipFilePath");
+                $this->lastError = self::ERR_UNREADABLE;
                 return null;
             }
             mkdir($tmpDir, 0755, true);
@@ -180,6 +199,7 @@ class ScormService
             $entry = $this->resolveEntryPoint($tmpDir);
             if (!$entry) {
                 Log::error("SCORM entry point not found for curriculum $curriculumId");
+                $this->lastError = $this->lastError ?? self::ERR_NO_ENTRY;
                 return null;
             }
 

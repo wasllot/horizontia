@@ -168,6 +168,66 @@ class ScormFlowTest extends TestCase
         $this->assertNull($curriculum->media_path, 'media_path must stay unset when no entry point could be resolved.');
     }
 
+    /** Same layout as an export from Genially (SCORM 1.2): manifest + genially.html at the root, audio as .mpga. */
+    protected function buildGeniallyLikeZip(string $href = 'genially.html'): string
+    {
+        $zipPath = tempnam(sys_get_temp_dir(), 'qa_gen_') . '.zip';
+        $zip = new \ZipArchive();
+        $zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        $zip->addFromString('genially.html', '<!doctype html><html><body>Genially</body></html>');
+        $zip->addEmptyDir('audios');
+        $zip->addFromString('audios/narracion.mpga', 'ID3-fake-audio');
+        $zip->addFromString('app/scorm.js', 'window.x=1;');
+        $zip->addFromString('fonts/a.ttf', 'ttf');
+        $zip->addFromString('imsmanifest.xml', '<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="recurso.genially.scorm.12" version="1.0" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2" xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
+  <organizations default="org"><organization identifier="org"><title>T</title><item identifier="i1" identifierref="resource_1"><title>T</title></item></organization></organizations>
+  <resources><resource identifier="resource_1" type="webcontent" href="' . $href . '" adlcp:scormtype="sco"><file href="genially.html"/></resource></resources>
+</manifest>');
+        $zip->close();
+        $bytes = file_get_contents($zipPath);
+        @unlink($zipPath);
+
+        return $bytes;
+    }
+
+    public function test_genially_package_is_accepted_and_keeps_its_audio(): void
+    {
+        $tutor = $this->tutor();
+        $curriculum = $this->scormCurriculum();
+        $this->pathsToClean[] = storage_path('app/public/scorm/' . $curriculum->id);
+
+        Livewire::actingAs($tutor)
+            ->test(CourseBuilder::class, ['id' => $curriculum->section->course_id])
+            ->call('selectLesson', $curriculum->id)
+            ->call('setGroup', 'scorm')
+            ->set('scormUpload', UploadedFile::fake()->createWithContent('genially.zip', $this->buildGeniallyLikeZip()))
+            ->call('saveLesson')
+            ->assertHasNoErrors();
+
+        $curriculum->refresh();
+        $this->assertSame('storage/scorm/' . $curriculum->id . '/genially.html', $curriculum->media_path);
+        $this->assertTrue(Storage::disk('public')->exists('scorm/' . $curriculum->id . '/audios/narracion.mpga'), 'The .mpga narration must be extracted.');
+    }
+
+    public function test_package_whose_manifest_points_to_a_missing_page_says_so(): void
+    {
+        $tutor = $this->tutor();
+        $curriculum = $this->scormCurriculum();
+        $this->pathsToClean[] = storage_path('app/public/scorm/' . $curriculum->id);
+
+        $component = Livewire::actingAs($tutor)
+            ->test(CourseBuilder::class, ['id' => $curriculum->section->course_id])
+            ->call('selectLesson', $curriculum->id)
+            ->call('setGroup', 'scorm')
+            ->set('scormUpload', UploadedFile::fake()->createWithContent('genially.zip', $this->buildGeniallyLikeZip('inicio.php')))
+            ->call('saveLesson')
+            ->assertHasErrors('content.scorm');
+
+        $this->assertNull($curriculum->fresh()->media_path);
+        $this->assertStringContainsString('inicio.php', (string) $component->errors()->first('content.scorm'));
+    }
+
     public function test_scorm_upload_falls_back_to_index_html_when_manifest_is_missing(): void
     {
         $tutor = $this->tutor();
