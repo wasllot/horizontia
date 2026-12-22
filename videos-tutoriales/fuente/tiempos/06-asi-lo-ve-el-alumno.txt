@@ -1,0 +1,13 @@
+0:03.0 – 0:07.9   El alumno ve las lecciones a la izquierda
+0:08.0 – 0:12.5   Y arriba, cuánto lleva del curso
+0:12.6 – 0:17.5   Las lecciones de texto se marcan al terminar
+0:17.6 – 0:22.1   El SCORM se abre dentro del aula
+0:22.2 – 0:26.7   Se puede ver en pantalla completa
+0:26.8 – 0:32.2   Todo lo interactivo funciona igual que en tu archivo
+0:32.3 – 0:37.0   También las preguntas y sus respuestas
+0:37.1 – 0:42.5   Si sale a la mitad, su avance queda guardado
+0:42.6 – 0:47.1   Al terminar, ve su resultado
+0:47.2 – 0:52.6   La lección se marca sola y el curso avanza
+0:52.7 – 0:57.2   Con todo completo, puede ver su certificado
+0:57.3 – 1:02.2   ¿Quieres calificarlo tú? Añade una lección de Test
+1:02.1 – 1:05.5   (cierre: logo y cuantica.agency)

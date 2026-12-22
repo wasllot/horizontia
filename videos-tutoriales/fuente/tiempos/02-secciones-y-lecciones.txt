@@ -1,0 +1,13 @@
+0:03.0 – 0:06.9   En el paso 4 armas el contenido del curso
+0:06.9 – 0:14.2   Las secciones son los capítulos de tu curso
+0:14.2 – 0:20.8   Dentro de cada sección van las lecciones
+0:20.9 – 0:23.9   Cada lección puede ser de cinco tipos
+0:24.0 – 0:27.6   Video: súbelo o pega un enlace
+0:27.6 – 0:31.2   Test: preguntas con calificación
+0:31.2 – 0:34.8   En vivo: una clase con fecha y hora
+0:34.8 – 0:38.3   SCORM: contenido interactivo hecho en otra herramienta
+0:38.4 – 0:41.5   Artículo: texto, imágenes y enlaces
+0:41.6 – 0:46.0   Escribe el contenido ahí mismo
+0:46.0 – 0:50.6   Y pulsa Guardar lección
+0:50.6 – 0:53.7   La etiqueta verde confirma que está completa
+0:53.5 – 0:56.9   (cierre: logo y cuantica.agency)

@@ -1,0 +1,8 @@
+0:03.0 – 0:08.9   Un SCORM es tu lección interactiva en un solo archivo
+0:09.0 – 0:16.0   Lo subes a tu curso y el alumno la hace ahí mismo
+0:16.0 – 0:21.0   En tu herramienta, exporta o publica para LMS
+0:21.0 – 0:26.5   Te entrega un .zip, y ese es tu paquete
+0:26.6 – 0:31.1   Dentro tiene que estar imsmanifest.xml
+0:31.1 – 0:36.1   Si lo descomprimes y vuelves a comprimir, cuidado
+0:36.2 – 0:40.7   Mejor sube el .zip original, sin abrirlo
+0:40.6 – 0:44.0   (cierre: logo y cuantica.agency)

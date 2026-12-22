@@ -1,0 +1,14 @@
+0:03.0 – 0:07.9   Abre tu curso en el paso 4, Contenido
+0:08.0 – 0:12.5   Pulsa Añadir lección y ponle nombre
+0:12.6 – 0:17.1   En los tipos de lección, elige SCORM
+0:17.2 – 0:23.1   Haz clic en el recuadro y busca tu archivo .zip
+0:23.2 – 0:27.7   Aquí aparece su nombre: todavía falta guardar
+0:27.8 – 0:32.3   Pulsa Guardar lección y espera un momento
+0:32.4 – 0:38.4   El aviso verde dice que el paquete ya está cargado
+0:38.4 – 0:43.0   ¿Tienes una versión nueva? Usa Reemplazar
+0:43.0 – 0:48.0   Indica cuántos minutos toma, para medir el avance
+0:48.0 – 0:52.6   Si quieres, pon una fecha límite
+0:52.6 – 0:58.1   Vista previa gratuita: se ve sin comprar el curso
+0:58.1 – 1:02.7   Guarda otra vez para conservar los cambios
+1:02.7 – 1:07.3   Completa: tu lección SCORM está lista
+1:07.1 – 1:10.5   (cierre: logo y cuantica.agency)

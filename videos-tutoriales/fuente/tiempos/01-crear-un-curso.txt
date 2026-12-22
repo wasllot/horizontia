@@ -1,0 +1,16 @@
+0:03.0 – 0:07.9   Entra a Mis cursos y pulsa Crear curso
+0:08.0 – 0:12.5   Un asistente te lleva en siete pasos
+0:12.6 – 0:18.0   Elige cómo se imparte: en línea, presencial o híbrido
+0:18.1 – 0:26.3   Un título claro, que se entienda a la primera
+0:26.3 – 0:32.8   Describe qué aprenderá el alumno, hasta 500 caracteres
+0:32.8 – 0:39.6   Clasifícalo para que lo encuentren en el catálogo
+0:39.6 – 0:44.2   Escribe al menos tres objetivos de aprendizaje
+0:44.2 – 0:49.2   Y pasa al siguiente con Guardar y continuar
+0:49.2 – 0:55.2   Sube la imagen de portada: es lo primero que verán
+0:55.3 – 0:59.9   El video promocional es opcional
+0:60.0 – 1:05.4   Decide si el curso es de pago o gratuito
+1:05.5 – 1:10.0   Escribe el precio en pesos mexicanos
+1:10.1 – 1:14.9   Si quieres, añade un descuento de lanzamiento
+1:15.0 – 1:19.9   Guarda: ya tienes la base de tu curso
+1:20.0 – 1:24.5   Lo que sigue: agregar secciones y lecciones
+1:24.4 – 1:27.8   (cierre: logo y cuantica.agency)

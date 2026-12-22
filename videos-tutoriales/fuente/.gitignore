@@ -1,0 +1,15 @@
+motor/node_modules/
+paquete*/
+hojas/
+cuadros/
+ensayo/
+salida/
+.sesiones/
+__pycache__/
+fallo.jpg
+.slug
+.curso
+.eleven-env
+# Pesan mucho y se rehacen: las pantallas con grabaciones/todo.sh y la voz con narra.py
+capturas/
+voz/

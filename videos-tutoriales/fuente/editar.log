@@ -1,0 +1,24 @@
+  · lista: sin caja para «opciones»
+  · lista: sin caja para «editar»
+  · lista: sin caja para «inscritos»
+estado lista 1440×1285
+estado menu 1440×1285
+  · datos: sin caja para «contenido»
+  · datos: sin caja para «precios»
+estado datos 1440×1285
+  · contenido: sin caja para «zona»
+  · contenido: sin caja para «cargado»
+  · contenido: sin caja para «reemplazar»
+  · contenido: sin caja para «nombre»
+  · contenido: sin caja para «duracion»
+  · contenido: sin caja para «cajaDur»
+estado contenido 1440×1383
+  · leccion: sin caja para «nombre»
+estado leccion 1440×1383
+estado elegido 1440×1383
+estado duracion 1440×1383
+  · guardado: sin caja para «nombre»
+estado guardado 1440×1383
+error? []
+estado publicado 1440×1383
+guardado editar 9 estados, 0 tecleos

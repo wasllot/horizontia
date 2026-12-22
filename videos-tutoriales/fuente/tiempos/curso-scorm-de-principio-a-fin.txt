@@ -1,0 +1,36 @@
+0:08.9 – 0:20.5   Un SCORM es tu lección interactiva en un archivo
+0:20.5 – 0:27.8   Lo subes y el alumno la hace ahí mismo
+0:27.9 – 0:40.3   En tu herramienta, exporta para LMS
+0:40.3 – 0:50.4   Sube el .zip original, sin abrirlo
+0:50.4 – 0:56.9   Entra a Mis cursos y pulsa Crear curso
+0:56.9 – 1:04.8   Un asistente te lleva en siete pasos
+1:04.8 – 1:11.3   Escribe el título y el subtítulo
+1:11.4 – 1:17.2   Describe el curso en pocas líneas
+1:17.2 – 1:24.1   Clasifícalo para que lo encuentren fácil
+1:24.1 – 1:32.9   Escribe tres objetivos de aprendizaje
+1:32.9 – 1:41.6   Sube la imagen de portada
+1:41.6 – 1:50.2   Pon el precio en pesos mexicanos
+1:50.3 – 1:57.1   El contenido va en secciones
+1:57.1 – 2:09.6   Dentro van las lecciones, de cinco tipos
+2:09.7 – 2:15.7   Añade otra lección y elige SCORM
+2:15.7 – 2:24.2   Haz clic y busca tu archivo .zip
+2:24.2 – 2:31.3   Pulsa Guardar lección
+2:31.4 – 2:38.8   Indica la duración y la fecha límite
+2:38.9 – 2:48.3   La vista previa se prueba sin comprar
+2:48.4 – 2:58.8   ¿Un aviso en rojo? Vuelve a exportar
+2:58.8 – 3:05.6   Preguntas y avisos son opcionales
+3:05.7 – 3:14.3   El último paso revisa que no falte nada
+3:14.4 – 3:23.8   Administración lo aprueba
+3:23.9 – 3:30.7   Para cambiar algo, pulsa ⋯ y Editar
+3:30.8 – 3:39.3   Vuelves al mismo asistente
+3:39.3 – 3:47.5   ¿Versión nueva del SCORM? Usa Reemplazar
+3:47.6 – 3:55.3   Ajusta la duración y guarda la lección
+3:55.3 – 4:04.4   El curso sigue publicado
+4:04.4 – 4:13.1   Así se ve en el catálogo
+4:13.2 – 4:19.5   En el aula, sus lecciones y su avance
+4:19.5 – 4:28.9   La lección se abre ahí mismo
+4:28.9 – 4:36.6   Funciona igual que en tu herramienta
+4:36.7 – 4:42.1   Si sale a la mitad, no pierde su avance
+4:42.1 – 4:49.2   Al terminar, la lección se marca sola
+4:49.2 – 4:55.1   Con todo completo, obtiene su certificado
+4:54.9 – 5:01.5   (cierre: logo y cuantica.agency)

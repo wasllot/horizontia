@@ -1,0 +1,45 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El sistema solar</title>
+<style>
+@font-face{font-family:R;src:url(roboto.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font-family:R,sans-serif;color:#fff;background:radial-gradient(1200px 700px at 78% 20%,#2b2f7a 0,#12143d 55%,#090a24 100%);overflow:hidden}
+section{position:absolute;inset:0;display:none;padding:5vh 6vw}section.on{display:flex}
+h1{font-size:clamp(34px,5.6vw,76px);line-height:1.02;letter-spacing:-.03em}h2{font-size:clamp(24px,3vw,40px);letter-spacing:-.02em}
+p{color:#c9cdf3;font-size:clamp(15px,1.5vw,20px);line-height:1.5}
+button{font:600 17px R;color:#12143d;background:#ffd34d;border:0;border-radius:99px;padding:15px 30px;cursor:pointer}
+.orbita{position:absolute;border:1.5px solid rgba(255,255,255,.17);border-radius:50%;left:74%;top:50%;transform:translate(-50%,-50%)}
+.pl{border-radius:50%;display:block;box-shadow:inset -.35em -.3em .8em rgba(0,0,0,.45)}
+#p1{flex-direction:column;justify-content:space-between}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fila button{background:none;color:#c9cdf3;padding:10px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:14px;font-weight:500;font-size:15px;flex:1}
+.fila button .caja{height:104px;display:flex;align-items:center}.fila button.sel{background:rgba(255,255,255,.1);color:#fff}
+.dato{display:flex;gap:38px;align-items:center;background:rgba(255,255,255,.07);border-radius:22px;padding:22px 30px}
+.dato b{display:block;font-size:24px;color:#fff}.dato span{font-size:14px;color:#aab0e6}.dato p{flex:1;font-size:17px}
+#p2{flex-direction:column;justify-content:center;gap:24px;max-width:860px;margin:0 auto}
+.op{display:block;width:100%;text-align:left;background:rgba(255,255,255,.08);color:#fff;border-radius:16px;padding:17px 24px;font-weight:500;font-size:19px;margin-top:12px;border:2px solid transparent}
+.op.bien{background:rgba(52,211,130,.2);border-color:#34d382}.op.mal{background:rgba(255,107,107,.18);border-color:#ff6b6b}
+#p3{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+.nota{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;font-size:58px;font-weight:700;background:conic-gradient(#ffd34d var(--n),rgba(255,255,255,.13) 0);position:relative}.nota:before{content:"";position:absolute;inset:14px;border-radius:50%;background:#171a4c}.nota i{position:relative;font-style:normal}
+</style></head><body>
+<section id="p0" class="on"><div style="align-self:center;max-width:46%;position:relative;z-index:2"><p style="color:#ffd34d;font-weight:600;margin-bottom:14px">Lección interactiva</p><h1>El sistema solar</h1><p style="margin:20px 0 30px">Toca cada planeta, descubre qué lo hace único y responde tres preguntas.</p><button id="ir">Empezar</button></div><div id="cielo"></div></section>
+<section id="p1"><div><h2>Toca un planeta</h2></div><div class="fila" id="fila"></div><div class="dato" id="dato"></div><div style="text-align:right"><button id="aq">Ir a las preguntas</button></div></section>
+<section id="p2"><p id="qn"></p><h2 id="qt"></h2><div id="qo"></div></section>
+<section id="p3"><div class="nota" id="nota"><i id="nn"></i></div><h2 id="rt"></h2><p>Tu resultado ya se envió al curso.</p></section>
+<script>
+(function(){var a=7,r=function(){a=(a*16807)%2147483647;return a/2147483647},s=[];for(var i=0;i<150;i++){var o=(.2+r()*.6).toFixed(2);s.push((r()*100).toFixed(2)+'vw '+(r()*100).toFixed(2)+'vh 0 '+(r()*.9).toFixed(1)+'px rgba(225,230,255,'+o+')')}var e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;border-radius:50%;box-shadow:'+s.join(',');document.body.insertBefore(e,document.body.firstChild)})();
+var P=[['Mercurio',30,'#d8c3a5,#8d7355','4 879 km','58 millones de km','Un año dura solo 88 días.'],['Venus',46,'#f6dfa4,#c98a3b','12 104 km','108 millones de km','Es el más caliente: más de 460 °C.'],['Tierra',50,'#7cc7ff,#1c5fb8','12 742 km','150 millones de km','El único con vida conocida.'],['Marte',38,'#f29b72,#a13d22','6 779 km','228 millones de km','Tiene el volcán más alto: el monte Olimpo.'],['Júpiter',100,'#f1d3b0,#a8673c','139 820 km','778 millones de km','Dentro cabrían más de mil Tierras.'],['Saturno',84,'#f6e3b0,#b9924c','116 460 km','1 434 millones de km','Sus anillos son hielo y roca.'],['Urano',64,'#c8f4f2,#4fa9b5','50 724 km','2 871 millones de km','Gira acostado sobre su órbita.'],['Neptuno',62,'#8ab0ff,#2440b0','49 244 km','4 495 millones de km','Tiene los vientos más rápidos.']];
+var Q=[['¿Cuál es el planeta más grande?',['Saturno','Júpiter','Neptuno'],1],['¿Cuál es el más caliente?',['Mercurio','Marte','Venus'],2],['¿De qué son los anillos de Saturno?',['Hielo y roca','Solo gas','Metal'],0]];
+var $=function(i){return document.getElementById(i)},ok=0,k=0;
+var bola=function(d,c){return '<span class="pl" style="width:'+d+'px;height:'+d+'px;background:radial-gradient(circle at 32% 28%,'+c+')"></span>'};
+var h='<span class="pl" style="position:absolute;left:74%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);background:radial-gradient(circle at 40% 36%,#fff3c4,#ffc53d 55%,#ff9a1f);box-shadow:0 0 90px 20px rgba(255,183,51,.45)"></span>';
+[[280,0,-.6],[400,2,2.6],[540,3,.55],[720,5,3.75]].forEach(function(o){var r=o[0]/2;h+='<span class="orbita" style="width:'+o[0]+'px;height:'+o[0]+'px"></span><span style="position:absolute;left:calc(74% + '+Math.cos(o[2])*r+'px);top:calc(50% + '+Math.sin(o[2])*r+'px);transform:translate(-50%,-50%)">'+bola([26,46,36,74][[280,400,540,720].indexOf(o[0])],P[o[1]][2])+'</span>'});$('cielo').innerHTML=h;
+// API de SCORM 1.2: la plataforma la ofrece en la ventana que contiene la lección
+var api=function(w){for(var i=0;i<8&&w;i++){if(w.API)return w.API;if(w===w.parent)return null;w=w.parent}return null}(window);
+if(api){api.LMSInitialize('');api.LMSSetValue('cmi.core.lesson_status','incomplete');api.LMSCommit('')}
+var ver=function(n){[0,1,2,3].forEach(function(i){$('p'+i).className=i===n?'on':''})};
+var elige=function(i){[].forEach.call($('fila').children,function(b,j){b.className=i===j?'sel':''});var p=P[i];$('dato').innerHTML='<div><span>Planeta</span><b>'+p[0]+'</b></div><div><span>Diámetro</span><b>'+p[3]+'</b></div><div><span>Distancia al Sol</span><b>'+p[4]+'</b></div><p>'+p[5]+'</p>'};
+P.forEach(function(p,i){var b=document.createElement('button');b.innerHTML='<span class="caja">'+bola(p[1],p[2])+'</span>'+p[0];b.onclick=function(){elige(i)};$('fila').appendChild(b)});elige(2);
+var pinta=function(){var q=Q[k];$('qn').textContent='Pregunta '+(k+1)+' de '+Q.length;$('qt').textContent=q[0];$('qo').innerHTML='';q[1].forEach(function(o,i){var b=document.createElement('button');b.className='op';b.textContent=o;b.onclick=function(){if(b.dataset.x)return;[].forEach.call($('qo').children,function(c,j){c.dataset.x=1;if(j===q[2])c.className='op bien'});if(i===q[2])ok++;else b.className='op mal';setTimeout(function(){k++;k<Q.length?pinta():fin()},window.LENTO||900)};$('qo').appendChild(b)})};
+var fin=function(){var n=Math.round(ok/Q.length*100);$('nota').style.setProperty('--n',n+'%');$('nn').textContent=n;$('rt').textContent=n>=60?'¡Muy bien, lección aprobada!':'Repásala e inténtalo otra vez';ver(3);if(api){api.LMSSetValue('cmi.core.score.raw',n);api.LMSSetValue('cmi.core.lesson_status',n>=60?'passed':'failed');setTimeout(function(){api.LMSFinish('')},window.LENTO?6000:1500)}};
+$('ir').onclick=function(){ver(1)};$('aq').onclick=function(){k=0;ok=0;pinta();ver(2)};
+</script></body></html>

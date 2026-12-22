@@ -1,0 +1,6 @@
+// Los tiempos de un video en ../TIEMPOS.md: qué se lee y qué se dice en cada momento. node tabla.cjs <id>
+const fs = require('fs'), path = require('path'); const mm = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+const g = JSON.parse(fs.readFileSync(path.join(__dirname, 'tiempos', `${process.argv[2]}.json`))), dice = (a, b) => g.voz.filter((x) => x.t >= a - 0.01 && x.t < b).map((x) => x.di).join(' ');
+const out = [`# ${g.portada.titulo.replace(/\|/g, ' ')}: tiempos y narración`, '', `Duración: ${mm(g.frames / g.fps)}`, '', '## Capítulos', '', `- 0:00 Presentación`, ...g.secciones.map((s) => `- ${Math.floor(s.t / 60)}:${String(Math.floor(s.t % 60)).padStart(2, '0')} ${s.nombre}`), '', '## Detalle', '', '| Desde | Hasta | Rótulo | Voz |', '|---|---|---|---|', `| 0:00.0 | ${mm(g.portada.t1)} | ${g.portada.titulo.replace(/\|/g, ' ')} | ${dice(0, g.portada.t1)} |`];
+for (const x of g.textos) out.push(`| ${mm(x.t0)} | ${mm(x.t1)} | ${x.texto.replace(/\*/g, '')} | ${dice(x.t0, x.t1 - 0.2)} |`);
+out.push(`| ${mm(g.cierre.t)} | ${mm(g.frames / g.fps)} | Cuántica Agency · cuantica.agency | ${dice(g.cierre.t, 1e9)} |`, ''); fs.writeFileSync(path.join(__dirname, '../TIEMPOS.md'), out.join('\n')); console.log('TIEMPOS.md');

@@ -1,0 +1,11 @@
+0:03.0 – 0:09.5   Si algo falla, el aviso sale en rojo, bajo el recuadro
+0:09.5 – 0:15.0   Este solo pide elegir el .zip antes de guardar
+0:15.0 – 0:21.0   El más común: «No se encontró la página de inicio»
+0:21.0 – 0:26.5   Pasa cuando el contenido quedó dentro de una carpeta
+0:26.5 – 0:31.5   El manifiesto debe verse al abrir el .zip
+0:31.6 – 0:37.5   Solución: vuelve a exportar y sube ese .zip tal cual
+0:37.6 – 0:42.5   «No se pudo leer el archivo»: llegó incompleto
+0:42.6 – 0:47.5   Descárgalo otra vez y espera a que termine
+0:47.6 – 0:52.5   Elige el archivo correcto en el mismo recuadro
+0:52.6 – 0:58.2   Guarda la lección y listo, paquete cargado
+0:58.1 – 1:01.5   (cierre: logo y cuantica.agency)
