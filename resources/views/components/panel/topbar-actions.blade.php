@@ -1,3 +1,5 @@
+{{-- compact: classroom version, without the language picker and the cart --}}
+@props(['compact' => false])
 @php
     $user = auth()->user();
     $isShopper = $user?->hasAnyRole(['student']) || ($user?->hasRole('tutor') && \Nwidart\Modules\Facades\Module::has('subscriptions') && \Nwidart\Modules\Facades\Module::isEnabled('subscriptions'));
@@ -5,9 +7,9 @@
     $unread = $user?->unreadNotifications()->count() ?? 0;
     $msgs = $user?->hasAnyRole(['tutor', 'student']) && \App\Services\ChatService::enabled() ? app(\App\Services\ChatService::class)->unreadCount($user) : 0;
 @endphp
-<x-panel.language />
+@unless ($compact)<x-panel.language />@endunless
 
-@if ($isShopper)
+@if ($isShopper && !$compact)
     <div class="hz-pop"
          x-data="{
             cartData: @js(App\Facades\Cart::content()),

@@ -30,7 +30,12 @@
                 </table>
             </div>
         @else
-            <x-no-record :image="asset('images/payouts.png')" title="Aún no tienes certificados" description="Termina un curso al 100 % y tu certificado aparecerá aquí automáticamente." />
+            <div class="hz-empty">
+                <x-panel.icon name="award" />
+                <h3>Aún no tienes certificados</h3>
+                <p>Termina un curso al 100 % y tu certificado aparecerá aquí.</p>
+                <a class="hz-btn" href="{{ route('courses.course-list') }}">Ir a mis cursos</a>
+            </div>
         @endif
     </div>
 </div>

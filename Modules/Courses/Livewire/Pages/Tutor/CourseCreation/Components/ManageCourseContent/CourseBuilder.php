@@ -2,14 +2,18 @@
 
 namespace Modules\Courses\Livewire\Pages\Tutor\CourseCreation\Components\ManageCourseContent;
 
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Renderless;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Modules\Courses\Livewire\Traits\AdminAwareCourseRouting;
 use Modules\Courses\Livewire\Traits\GuardsCourseAccess;
 use Modules\Courses\Models\Course;
 use Modules\Courses\Models\Curriculum;
+use Modules\Courses\Models\QuestionBankItem;
 use Modules\Courses\Models\Section;
 use Modules\Courses\Services\CourseService;
 use Modules\Courses\Services\Lessons\GeniallyHandler;
@@ -41,6 +45,10 @@ class CourseBuilder extends Component
     public string $lessonTitle = '';
     public string $lessonDescription = '';
     public bool $isPreview = false;
+    /** Deadline: '' (none) | 'date' (same day for everyone) | 'days' (after each student enrols). */
+    public string $dueMode = '';
+    public ?string $dueDate = null;
+    public $dueDays = null;
     public string $group = 'video';
     public string $source = 'video';          // stored type inside the video group
     public array $content = [];
@@ -209,6 +217,9 @@ class CourseBuilder extends Component
         $this->lessonTitle = $lesson->title;
         $this->lessonDescription = (string) $lesson->description;
         $this->isPreview = (bool) $lesson->is_preview;
+        $this->dueMode = $lesson->due_at ? 'date' : ($lesson->due_days ? 'days' : '');
+        $this->dueDate = $lesson->due_at?->copy()->setTimezone(config('academy.timezone'))->format('Y-m-d');
+        $this->dueDays = $lesson->due_days;
         $this->group = LessonType::groupOf($lesson->type);
         $this->source = $this->group === 'video' ? ($lesson->type ?: 'video') : 'video';
 
@@ -240,7 +251,7 @@ class CourseBuilder extends Component
 
     private function clearLesson(): void
     {
-        $this->reset(['lessonId', 'lessonTitle', 'lessonDescription', 'isPreview', 'videoUpload', 'scormUpload', 'durationSeconds']);
+        $this->reset(['lessonId', 'lessonTitle', 'lessonDescription', 'isPreview', 'dueMode', 'dueDate', 'dueDays', 'videoUpload', 'scormUpload', 'durationSeconds']);
         $this->group = 'video';
         $this->source = 'video';
         $this->content = $this->emptyContent();
@@ -275,7 +286,14 @@ class CourseBuilder extends Component
         $this->validate([
             'lessonTitle' => 'required|string|max:200',
             'lessonDescription' => 'nullable|string|max:5000',
-        ], ['lessonTitle.required' => 'La lección necesita un título.']);
+            'dueMode' => 'in:,date,days',
+            'dueDate' => 'exclude_unless:dueMode,date|required|date_format:Y-m-d',
+            'dueDays' => 'exclude_unless:dueMode,days|required|integer|min:1|max:730',
+        ], [
+            'lessonTitle.required' => 'La lección necesita un título.',
+            'dueDate.*' => 'Elige el día límite.',
+            'dueDays.*' => 'Indica cuántos días tiene el alumno (de 1 a 730).',
+        ]);
 
         $type = $this->storedType();
         $input = $this->content + ['files' => array_filter(['video' => $this->videoUpload, 'scorm' => $this->scormUpload])];
@@ -286,6 +304,8 @@ class CourseBuilder extends Component
             'title' => trim(strip_tags($this->lessonTitle)),
             'description' => cleanLessonHtml($this->lessonDescription),
             'is_preview' => $this->isPreview,
+            'due_at' => $this->dueMode === 'date' ? Carbon::parse($this->dueDate, config('academy.timezone'))->endOfDay()->setTimezone(config('app.timezone')) : null,
+            'due_days' => $this->dueMode === 'days' ? (int) $this->dueDays : null,
         ]);
 
         try {
@@ -303,6 +323,36 @@ class CourseBuilder extends Component
         if ($andNext) {
             $this->openNext($lesson);
         }
+    }
+
+    /** The signed-in author's saved questions, for the "Desde el banco" picker. */
+    #[Renderless]
+    public function bankQuestions(): array
+    {
+        return QuestionBankItem::where('user_id', Auth::id())->latest('id')->limit(300)->get()
+            ->map(fn (QuestionBankItem $q) => $q->toQuestion() + ['bank_id' => $q->id, 'topic' => (string) $q->topic])->all();
+    }
+
+    /** Copies a question of the quiz being edited to the author's bank. */
+    #[Renderless]
+    public function saveToBank(array $question): bool
+    {
+        try {
+            $q = (new QuizService())->normalize(['questions' => [$question]])['questions'][0];
+        } catch (ValidationException $e) {
+            $this->toast(str_replace('La pregunta 1', 'La pregunta', collect($e->errors())->flatten()->first()), 'error');
+
+            return false;
+        }
+        if (QuestionBankItem::where('user_id', Auth::id())->where('text', $q['text'])->exists()) {
+            $this->toast('Esa pregunta ya está en tu banco');
+
+            return true;
+        }
+        QuestionBankItem::create(['user_id' => Auth::id(), 'type' => $q['type'], 'text' => $q['text'], 'options' => $q['options'], 'correct' => $q['correct'], 'explanation' => $q['explanation'] ?: null]);
+        $this->toast('Pregunta guardada en tu banco');
+
+        return true;
     }
 
     private function openNext(Curriculum $current): void

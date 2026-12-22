@@ -23,6 +23,7 @@ class PanelLive
         'courses.admin.course-enrollments' => 30,
         // instructor
         'tutor.dashboard' => 30,
+        'courses.tutor.home' => 60,
         'courses.tutor.courses' => 45,
         'courses.tutor.assignments' => 45,
         'courses.tutor.manage-live-streams' => 45,
@@ -30,6 +31,7 @@ class PanelLive
         'tutor.payouts' => 60,
         // student
         'courses.course-list' => 60,
+        'courses.student.home' => 60,
         'student.invoices' => 60,
         'student.certificate-list' => 90,
     ];

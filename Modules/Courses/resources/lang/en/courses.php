@@ -369,7 +369,7 @@ return [
     'h'                                             => 'h',
     'm'                                             => 'm',
     'hrs'                                           => 'hrs',
-    'mins'                                          => 'mins',
+    'mins'                                          => 'min',
     'sec'                                           => 'seg',
     'secs'                                          => 'segs',
     'student'                                       => 'Estudiante',
@@ -538,7 +538,7 @@ return [
     'any'                                           => 'Cualquiera',
 
     'commission_settings'                           => 'Configuración de comisiones',
-    'my_learning'                                   => 'Mi aprendizaje',
+    'my_learning'                                   => 'Mis cursos',
     'feature'                                       => 'Agregar a destacados',
     'unfeature'                                     => 'Quitar de destacados',
     'featured_courses'                              => 'Cursos destacados',

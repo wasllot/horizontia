@@ -2,6 +2,8 @@
 
 namespace Modules\Courses\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,7 +38,6 @@ class CourseLiveStream extends Model
     ];
 
     protected $casts = [
-        'date_time' => 'datetime',
         'reminded_at' => 'datetime',
     ];
 
@@ -49,6 +50,26 @@ class CourseLiveStream extends Model
         'completed' => self::STATUS_COMPLETED,
         'cancelled' => self::STATUS_CANCELLED,
     ];
+
+    /**
+     * The column keeps the time as the instructor typed it, i.e. in the academy's timezone (not the server's). Reading it that way makes
+     * "live now", reminders, the .ics file and every label agree on the real moment.
+     */
+    protected function dateTime(): Attribute
+    {
+        $tz = config('academy.timezone');
+
+        return Attribute::make(
+            get: fn ($value) => $value ? Carbon::parse($value, $tz) : null,
+            set: fn ($value) => $value ? Carbon::parse($value, $tz)->setTimezone($tz)->format('Y-m-d H:i:s') : null,
+        )->withoutObjectCaching();
+    }
+
+    /** "Now" for comparing against `date_time` in a query or a validation rule. */
+    public static function clock(): Carbon
+    {
+        return now(config('academy.timezone'));
+    }
 
     /**
      * Get the course that owns the live stream.

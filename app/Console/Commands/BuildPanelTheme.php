@@ -55,6 +55,9 @@ class BuildPanelTheme extends Command
         // The panels use the self-hosted Inter; never call Google Fonts from the dashboards.
         $body = preg_replace('~@import\s+url\(["\']?https?://fonts\.googleapis\.com[^;]*;~i', '', $body);
 
+        // Loading placeholders: the panels' blue-grey instead of the theme's beige.
+        $body = preg_replace('/#ebebea\b/i', '#eef2f8', $body);
+
         return $header . self::rebaseUrls($body, $source, self::FILES[$source]);
     }
 

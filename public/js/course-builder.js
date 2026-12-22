@@ -99,6 +99,7 @@
         });
         return {
             quiz: quiz,
+            bank: { open: false, loading: false, search: '', items: [], picked: [] },
             init: function () {
                 var self = this;
                 this.$watch('quiz', function () { self.sync(); }, { deep: true });
@@ -106,6 +107,24 @@
             sync: function () { this.$wire.set('content.quiz', JSON.parse(JSON.stringify(this.quiz)), false); },
             nextId: function () { return this.quiz.questions.reduce(function (m, q) { return Math.max(m, q.id || 0); }, 0) + 1; },
             add: function () { this.quiz.questions.push(blankQuestion(this.nextId())); },
+            openBank: function () {
+                var self = this;
+                this.bank = { open: true, loading: true, search: '', items: [], picked: [] };
+                this.$wire.bankQuestions().then(function (items) { self.bank.items = items || []; self.bank.loading = false; });
+            },
+            bankMatches: function () {
+                var fold = function (t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }, term = fold(this.bank.search);
+                return this.bank.items.filter(function (q) { return fold(q.text + ' ' + q.topic).indexOf(term) !== -1; });
+            },
+            /* The quiz gets copies: editing the bank later never changes this quiz. */
+            insertPicked: function () {
+                var self = this, isBlank = function (q) { return !q.text.trim() && q.type !== 'true_false' && q.options.every(function (o) { return !o.trim(); }); };
+                this.quiz.questions = this.quiz.questions.filter(function (q) { return !isBlank(q); });
+                this.bank.items.filter(function (q) { return self.bank.picked.indexOf(q.bank_id) !== -1; }).forEach(function (q) {
+                    self.quiz.questions.push({ id: self.nextId(), type: q.type, text: q.text, options: q.options.slice(), correct: Array.isArray(q.correct) ? q.correct.slice() : q.correct, explanation: q.explanation || '' });
+                });
+                this.bank.open = false;
+            },
             remove: function (i) { this.quiz.questions.splice(i, 1); },
             duplicate: function (i) { var c = JSON.parse(JSON.stringify(this.quiz.questions[i])); c.id = this.nextId(); this.quiz.questions.splice(i + 1, 0, c); },
             move: function (i, d) {

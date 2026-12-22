@@ -24,6 +24,11 @@ class AssignmentSubmission extends Model
 
     protected $casts = ['passed_at' => 'datetime'];
 
+    protected static function booted(): void
+    {
+        static::saved(fn (AssignmentSubmission $s) => StudyDay::touchFor((int) $s->user_id));
+    }
+
     public function __construct(array $attributes = [])
     {
         parent::__construct($attributes);

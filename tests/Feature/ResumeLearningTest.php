@@ -102,7 +102,7 @@ class ResumeLearningTest extends TestCase
 
         $this->actingAs($this->student())->get(route('courses.course-taking', ['slug' => $course->slug]))->assertOk()->assertSee('Lección 2');
         $res = $this->actingAs($this->student())->get(route('courses.course-taking', ['slug' => $course->slug, 'leccion' => $lessons[2]->id]))->assertOk();
-        $this->assertStringContainsString('wire:snapshot', $res->getContent());
+        $res->assertSee('Lección 3 de 3');   // the requested lesson is really the open one
         // A lesson id of another course is ignored (no exposure).
         $other = Curriculum::first();
         $this->actingAs($this->student())->get(route('courses.course-taking', ['slug' => $course->slug, 'leccion' => $other->id]))->assertOk();

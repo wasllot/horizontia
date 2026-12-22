@@ -116,7 +116,7 @@ table > tbody > tr, .am-session-fare .am-itemdropdown, .am-socialmedia a, .am-ma
   color: #fddb5b;
 }
 .am-header_user_menu > a figure, .am-user_info figure, .am-title_heading, .am-title_description, .am-userearning_card_items, .am-userearning_footer_payment, .am-userearning_footer_status, .am-dbbox_heading, .am-dbbox_filter, .am-dbbox_calander, .am-dbbox_progressbar, .am-dbbox .am-payout_item1, .am-dbbox .am-payout_item2, .am-dbbox .am-payout_item3, .am-dbbox .am-payout_item4, .am-dbbox .am-payout_text1, .am-dbbox .am-payout_text2, .am-dbbox .am-table_theader, .am-dbbox .am-table_tbody span, .am-userinfo_heading, .am-booking-calander_day, .am-booking-calander_date, .am-booking-calander_search, .am-booking-calander_filter, .am-booking-calander_body .am-table-title, .am-booking-calander_body .am-table-card, .am-booking-calander_btn, .am-userinfomore_tab1, .am-userinfomore_tab2, .am-userinfomore_tab3, .am-userinfomore_heading, .am-userinfomore_card_date, .am-userinfomore_card_title, .am-userinfomore_card_svg, .am-userinfomore_card_institutename, .am-userinfomore_card_discription span, .am-userinfomore_card_showbtn, .am-tutorsearch_videoclip, .am-tutorsearch_btn1, .am-tutorsearch_btn2, .am-tutorsearch_btn3, .am-tutorsearch_user_img, .am-tutorsearch_username, .am-tutorsearch_svg, .am-tutorsearch_img, .am-tutorsearch_tag, .am-tutorsearch_feestitle, .am-tutorsearch_fees, .am-tutorsearch_icons, .am-tutorsearch_reviews, .am-tutorsearch_description span, .am-tutorsearch_description em, .am-reviews_rating, .am-reviews_stars, .am-reviews_tagline, .am-reviews_points, .am-reviews_counter, .am-reviews_percentage, .am-reviews_userimg, .am-reviews_username, .am-reviews_userdob, .am-reviews_commentstar, .am-reviews_commentrating-point, .am-reviews_comment span, .am-reviews_comment em, .am-userperinfo .am-title_heading, .am-userperinfo .am-themeform_inputtitle, .am-userperinfo .am-themeform_inputfield, .am-userperinfo .am-themeform_tagline, .am-userperinfo .am-themeform_btn, .am-favourites_list, .am-title_tagline, .am-title_btn, .am-subjectmanage_skeleton .am-subject_item, .am-resume_item_heading, .am-resume_item_optionicon, .am-resume_item_icon, .am-resume_item_tagline, .am-payoutskeleton_heading, .am-payoutskeleton_filter, .am-payoutskeleton_filterselect, .am-payoutskeleton .am-table thead th > span, .am-payoutskeleton .am-table thead td > span, .am-payoutskeleton .am-table tbody th > span, .am-payoutskeleton .am-table tbody td > span {
-  background: #ebebea;
+  background: #eef2f8;
   background-size: 40px 100%;
   background-clip: padding-box;
   background-repeat: no-repeat;
@@ -14285,7 +14285,7 @@ body:has(.am-dragfile):before {
   border-radius: 40px;
 }
 .am-skeleton_line {
-  background: #ebebea;
+  background: #eef2f8;
   background-size: 40px 100%;
   background-clip: padding-box;
   background-repeat: no-repeat;
@@ -14551,7 +14551,7 @@ body:has(.am-dragfile):before {
   .am-booking-mobile.am-booking-weekly-clander .am-table-card {
     width: 100%;
     height: 129px;
-    background: #ebebea;
+    background: #eef2f8;
     background-size: 40px 100%;
     background-clip: padding-box;
     background-repeat: no-repeat;

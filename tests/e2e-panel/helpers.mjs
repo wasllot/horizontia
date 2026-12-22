@@ -16,8 +16,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
 export const ROLES = {
     admin: { email: 'admin@amentotech.com', password: 'google', home: '/admin/estadisticas' },
-    tutor: { email: 'instructora@horizontia.test', password: 'Password123!', home: '/tutor/panel' },
-    student: { email: 'alumno.pagado@horizontia.test', password: 'Password123!', home: '/mis-cursos' },
+    tutor: { email: 'instructora@horizontia.test', password: 'Password123!', home: '/tutor/inicio' },
+    student: { email: 'alumno.pagado@horizontia.test', password: 'Password123!', home: '/estudiante/inicio' },
 };
 
 export async function launch() {

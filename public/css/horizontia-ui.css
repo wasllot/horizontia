@@ -189,11 +189,6 @@ table { border-collapse: separate; border-spacing: 0; }
 .badge, .am-badge, .cr-status, .tb-badge { border-radius: 999px !important; font-weight: 600; padding: 4px 12px !important; }
 
 /* ==========================================================================
-   4. Aula (reproductor de lecciones) — misma barra y tokens
-   ========================================================================== */
-.cr-sidebar, .cr-sidebar_logo, .cr-usercourse_header { background: var(--ht-navy) !important; }
-
-/* ==========================================================================
    5. Responsive
    ========================================================================== */
 @media (max-width: 1199px) {
@@ -306,19 +301,6 @@ table { border-collapse: separate; border-spacing: 0; }
 /* La zona derecha del encabezado (píldoras + buscador + usuario) se desbordaba por la izquierda sobre las migas de pan */
 .am-header > div:last-child { max-width: none !important; width: auto !important; flex: 0 0 auto !important; }
 .cr-stats-arae .cr-stat-card { align-self: stretch !important; height: auto !important; min-height: 88px; }
-
-/* ==========================================================================
-   10. Aula (reproductor): sin marcos, el contenido ocupa todo el área
-   ========================================================================== */
-.cr-coursedetails_content { padding: 0 !important; display: flex; flex-direction: column; height: 100vh; min-width: 0; background: #fff; }
-.cr-usercourse_header { flex: 0 0 auto; padding: 16px 28px !important; height: auto !important; min-height: 72px; }
-.cr-coursedetails_body { padding: 0 !important; flex: 1 1 auto; min-height: 0; background: #fff !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important; }
-.cr-coursedetails_body > * { border-radius: 0 !important; }
-.cr-coursedetails_body_video { border-radius: 0 !important; margin: 0 !important; }
-.cr-coursecontent_tabs_content { padding-left: 28px; padding-right: 28px; }
-.cr-coursedetails { overflow: hidden; }
-.cr-coursedetails_content { width: calc(100% - 300px) !important; max-width: none !important; margin-right: 0 !important; }
-.cr-togglesidebar ~ .cr-coursedetails_content, .cr-coursedetails_fullwidth { width: 100% !important; }
 
 /* Tablas de administración: sin recortes por la derecha */
 .tb-menumanagement_wrap { overflow-x: auto; }

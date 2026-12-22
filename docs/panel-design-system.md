@@ -8,6 +8,8 @@ y amarillo `#fed304`; tipografía **Inter** autoalojada (variable, `public/fonts
 |---|---|
 | `public/css/panel.css` | Tokens (`--hz-*`), base, shell, componentes y pantallas. Todo bajo `body.hz`. Sin `@import`, sin colores sueltos (solo tokens), `!important` solo para ocultar y `prefers-reduced-motion`. |
 | `public/css/vendor/theme-*.css` | **Generados** por `php artisan panel:build-theme`: copia del CSS del tema sin los `!important` visuales (color, fondo, borde, espaciado, tipografía) y sin Google Fonts. El sitio público sigue usando los originales. |
+| `public/css/study.css` | Pantallas de estudio y enseñanza (`st-*`): inicios, calendario, calificaciones, libro de notas, banco de preguntas, barra de filtros `st-toolbar`. Solo tokens. |
+| `public/css/player.css` | El aula (`au-*`). Se carga después de todo con `@push('styles-last')`; el aula lleva `body.hz.hz--aula` y usa la misma barra superior (`<x-panel.topbar-actions :compact="true" />`). |
 | `public/js/panel-compat.js` | Puente del tema con la navegación asíncrona (ver abajo). Se carga justo después de jQuery. |
 | `public/js/panel.js` | Sidebar colapsable, cajón móvil, grupos, menús emergentes, SPA, pulso en segundo plano, refresco de listados, barra de progreso. |
 | `resources/views/components/panel/*` | `icon`, `topbar-actions` (idioma, carrito, notificaciones, mensajes, cuenta), `language`, `avatar-img`. |
@@ -41,13 +43,18 @@ Investigación aplicada (guías de tablas de datos y de formularios de Material,
 - **Primitivas** (§14.7): `.hz-pagehead`, `.hz-empty`, `.hz-callout`, `.hz-overlay/.hz-dialog`, `.hz-fgrid`, `.hz-field`, `.hz-panel`; úsalas en lugar de estilos en línea (las sesiones en vivo ya migraron).
 - Regla: ninguna vista del panel lleva colores en `style=""`; `PanelTonalUiTest` lo vigila en las pantallas migradas.
 
+## Consistencia entre pantallas (§23 de `panel.css`)
+- **Composición**: los inicios (`.hz-dash`) ponen sus tarjetas sobre el lienzo; listas y formularios van dentro de una sola tarjeta. Nunca blanco dentro de blanco.
+- **Título de pantalla**: siempre 1.5rem, en la serif de todo el sitio (`typography.css`; decisión del cliente). **Acción principal** del encabezado: `hz-btn` de 40 px, una sola amarilla por zona.
+- **Estados** con `<x-panel.badge tone>`; **vacíos** con `.hz-empty`; **fechas** con `courses::partials.date-tile` y `StudyPlanner::dayLabel()` («Hoy», «Mañana», «lun 28 dic»).
+
 ## Pruebas
+- `tests/Feature/StudyToolsTest.php`: inicio, calendario y calificaciones del alumno, fechas límite, meta semanal, inicio del instructor, libro de notas y CSV, calificación manual, banco de preguntas, permisos, hora de las sesiones en vivo y que el aula no filtre respuestas ni enlaces.
 - `tests/Feature/PanelTonalUiTest.php`: menú agrupado, estilos tonales, tablas en bloques/tarjetas, indicadores `wire:loading` ocultos, tema sin anchos fijos, componentes de fila, estados traducidos, asistente sin CSS en línea y pantallas de sesiones en vivo sin colores sueltos.
 - `tests/Feature/PanelDesignSystemTest.php`: calidad del CSS (llaves, tokens definidos, sin colores sueltos, `!important` acotado, tamaño, contraste AA, fuente), tema generado al día, shell accesible y sin restos del diseño antiguo en los 3 roles, scripts «una sola vez», pulso y `PanelLive`.
 - `node --test tests/e2e-panel/` (Playwright, ver `tests/e2e-panel/README.md`): por rol, shell/landmarks/Inter/sin desbordes, **navegación asíncrona por todo el menú sin recarga ni errores de JS**, atrás/adelante, colapso persistente, menú de cuenta con teclado, contraste, cajón móvil (390 px); y flujos: badge de notificaciones **en tiempo real**, listado de usuarios que se **actualiza solo**, perfil del alumno y ajustes del admin guardando **sin recargar**.
 - Al cambiar `public/admin/css/main.css` o `public/css/main.css`: `php artisan panel:build-theme` (la suite falla si los generados están viejos).
 
 ## Pendiente conocido
-- `public/css/horizontia-ui.css` conserva las secciones de panel que aún usan el aula (player) y el layout del módulo Courses; migrarlas a `panel.css` permitiría borrarlas.
 - Las pantallas con vistas muy antiguas del tema (algunas tablas anidadas, formularios del aula) se re-estilizan por «puentes»; conviene migrarlas poco a poco a componentes `hz-*`.
 - Modo oscuro: los tokens están preparados (todo usa variables) pero no hay tema oscuro.

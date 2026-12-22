@@ -23,7 +23,9 @@ class CourseListing extends Component
     public $perPage;
     public $filters                 = [
         'keyword'          => null,
+        'sort'             => 'desc',
         'category_id'      => null,
+        'status'           => null,
         'per_page'         => 10,
         'min_price'        => null,
         'max_price'        => null,
@@ -46,7 +48,6 @@ class CourseListing extends Component
             'inactive'          => $allCourses->where('status', 'inactive')->count(),
         ];
 
-        $this->dispatch('initSelect2', target: '.am-select2');
     }
 
     #[Layout('layouts.app')]
@@ -56,7 +57,7 @@ class CourseListing extends Component
         if (!$this->isLoading) {
             $courses = (new CourseService())->getCourses(
                 instructorId: auth()->user()?->id,
-                with: ['category', 'pricing', 'thumbnail','enrollments.student:id,user_id,first_name,last_name,slug,image'],
+                with: ['category', 'pricing', 'thumbnail'],
                 withCount: ['enrollments'],
                 filters: $this->filters,
                 perPage: $this->perPage
@@ -81,6 +82,7 @@ class CourseListing extends Component
     {
         $this->filters = [
             'keyword'          => null,
+            'sort'             => 'desc',
             'category_id'      => null,
             'min_price'        => null,
             'max_price'        => null,
@@ -89,13 +91,11 @@ class CourseListing extends Component
         ];
         $this->showClearFilters = false;
         $this->resetPage();
-        $this->dispatch('resetFilters');
     }
 
     public function loadData()
     {
         $this->isLoading = false;
-        $this->dispatch('loadPageJs');
     }
 
     #[On('delete-course')]

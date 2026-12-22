@@ -1,0 +1,157 @@
+/* ==========================================================================
+   Horizontia · Aula (reproductor de lecciones)
+   Se carga al final y usa los tokens y componentes de panel.css (`hz-*`) y study.css (`st-*`): el aula es una
+   pantalla más del panel, con el índice del curso en el lugar del menú. Propio de aquí: `au-*`.
+   ========================================================================== */
+body.hz.hz--aula { overflow: hidden; background: var(--hz-bg); }
+body.hz--aula .am-main { padding: 0; }
+body.hz--aula .cr-coursesdetails { display: flex; height: 100vh; height: 100dvh; }
+
+/* 1. Índice del curso ------------------------------------------------------ */
+.hz--aula .au-side { flex: 0 0 304px; width: 304px; display: flex; flex-direction: column; min-height: 0; background: var(--hz-side-bg); color: var(--hz-side-text); transition: margin-left var(--hz-t) var(--hz-ease); }
+.hz--aula .au-side a { color: inherit; text-decoration: none; }
+.hz--aula .au-side__brand { display: flex; align-items: center; flex: 0 0 auto; height: 92px; padding: 6px 20px 0; }
+.hz--aula .au-side__brand img { width: auto; height: 64px; }
+.hz--aula .au-side__back { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin: 6px 12px 0; padding: 8px; border-radius: var(--hz-r-md); font-size: var(--hz-fs-sm); font-weight: 500; transition: background var(--hz-t-fast) var(--hz-ease), color var(--hz-t-fast) var(--hz-ease); }
+.hz--aula .au-side__back:hover { background: var(--hz-side-hover); color: var(--hz-side-text-hi); }
+.hz--aula .au-side__back svg { width: 16px; height: 16px; }
+body.hz--aula .au-side__title { flex: 0 0 auto; margin: 0; padding: 12px 20px 18px; color: var(--hz-white); font-size: var(--hz-fs-xl); line-height: 1.3; }
+.hz--aula .au-side__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 12px 24px; scrollbar-width: thin; scrollbar-color: var(--hz-side-line) transparent; }
+.hz--aula .au-sec + .au-sec { margin-top: 4px; }
+.hz--aula .au-sec__head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 8px; border: 0; border-radius: var(--hz-r-md); background: transparent; color: var(--hz-side-text); text-align: left; cursor: pointer; transition: background var(--hz-t-fast) var(--hz-ease); }
+.hz--aula .au-sec__head:hover { background: var(--hz-side-hover); }
+.hz--aula .au-sec__head > span { flex: 1; min-width: 0; }
+.hz--aula .au-sec__head strong { display: block; color: var(--hz-side-text-hi); font-size: var(--hz-fs-md); font-weight: 600; line-height: 1.35; }
+.hz--aula .au-side small { display: block; margin-top: 2px; color: var(--hz-side-text); font-size: var(--hz-fs-xs); font-weight: 400; }
+.hz--aula .au-sec__head svg { flex: 0 0 16px; width: 16px; height: 16px; transform: rotate(180deg); transition: transform var(--hz-t) var(--hz-ease); }
+.hz--aula .au-sec__head.collapsed svg { transform: none; }
+.hz--aula .au-lessons { margin: 0; padding: 2px 0 8px; list-style: none; }
+.hz--aula .au-lessons li { margin: 0; padding: 0; list-style: none; }
+.hz--aula .au-lessons li::before, .hz--aula .au-lessons li::after { content: none; }
+.hz--aula .au-lessons a { display: flex; align-items: flex-start; justify-content: flex-start; gap: 10px; padding: 9px 8px; border-radius: var(--hz-r-md); font-size: var(--hz-fs-sm); font-weight: 500; line-height: 1.4; transition: background var(--hz-t-fast) var(--hz-ease), color var(--hz-t-fast) var(--hz-ease); }
+.hz--aula .au-lessons a:hover { background: var(--hz-side-hover); color: var(--hz-side-text-hi); }
+.hz--aula .au-lessons a.cr-active { background: var(--hz-side-active); color: var(--hz-side-text-hi); font-weight: 600; }
+.hz--aula .au-lessons__mark { display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; margin-top: -2px; border-radius: 50%; background: var(--hz-side-hover); }
+.hz--aula .au-lessons__mark svg { width: 13px; height: 13px; }
+.hz--aula .au-lessons li a .au-lessons__mark svg path { fill: none; stroke: currentColor; }
+.hz--aula .au-lessons a > span { flex: 1; min-width: 0; color: inherit; font: inherit; }
+.hz--aula a.is-done .au-lessons__mark { background: var(--hz-gold-400); color: var(--hz-navy-800); }
+.hz--aula a.cr-active:not(.is-done) .au-lessons__mark { color: var(--hz-gold-400); }
+.hz--aula .au-side :focus-visible { outline: 2px solid var(--hz-gold-400); outline-offset: -2px; }
+.hz--aula .au-scrim { display: none; }
+
+/* 2. Barra superior (la misma del panel) ----------------------------------- */
+.hz--aula .cr-coursedetails_content { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: 0; }
+.hz--aula .au-top { flex: 0 0 auto; padding: 0 24px; }
+.hz--aula .au-progress { display: flex; align-items: center; gap: 12px; flex: 0 1 460px; min-width: 0; color: var(--hz-muted); font-size: var(--hz-fs-sm); }
+.hz--aula .au-progress__label { white-space: nowrap; }
+.hz--aula .au-progress .st-bar { flex: 1 1 auto; min-width: 60px; background: var(--hz-line); }
+.hz--aula .au-progress strong { color: var(--hz-navy-800); font-variant-numeric: tabular-nums; }
+.hz--aula .au-progress .hz-btn { flex: 0 0 auto; }
+.hz--aula .hz-topbar__actions { margin-left: auto; }
+.hz--aula .au-share { min-height: 38px; background: var(--hz-surface); box-shadow: var(--hz-shadow-xs); }
+
+/* 3. Lección ---------------------------------------------------------------- */
+.hz--aula .cr-coursedetails_body { flex: 1 1 auto; height: auto; min-height: 0; padding: 16px 24px 96px; overflow: hidden auto; border-radius: 0; background: transparent; scrollbar-gutter: auto; }
+.hz--aula .cr-coursedetails_body > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.hz--aula .au-lesson { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-bottom: 16px; }
+.hz--aula .au-lesson p { flex: 1 0 100%; margin: 0; color: var(--hz-muted); font-size: var(--hz-fs-sm); }
+body.hz--aula .au-lesson h2 { color: var(--hz-navy-800); font-size: var(--hz-fs-2xl); line-height: 1.25; }
+.hz--aula .cr-coursedetails_body_video { height: auto; min-height: 0; padding: 0; overflow: hidden; border-radius: var(--hz-r-lg); background: var(--hz-surface); box-shadow: var(--hz-shadow-card); }
+.hz--aula .cr-coursedetails_body_video:has(.cr-coursetasking-video, .cr-image-wrapper, iframe[allowfullscreen]):not(:has(.cr-scorm-player)) { background: var(--hz-navy-950); }
+.hz--aula .cr-coursedetails_body_video:has(.cr-coursedetails_article) { padding: 32px 40px; border: 0; border-radius: var(--hz-r-lg); background: var(--hz-surface); }
+.hz--aula .cr-coursedetails_body_video:has(.cr-coursedetails_article)::after { content: none; }
+.hz--aula .cr-coursedetails_article { height: auto; overflow: visible; }
+.hz--aula .cr-coursedetails_article_wrap { max-width: 72ch; color: var(--hz-text); font-size: 1.0625rem; line-height: 1.7; }
+.hz--aula .cr-coursedetails_article_wrap > :last-child { margin-bottom: 0; }
+.hz--aula .cr-coursedetails_article_wrap img { max-width: 100%; height: auto; border-radius: var(--hz-r-md); }
+.hz--aula .cr-coursedetails_article_actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.hz--aula .cr-coursedetails_article_actions .am-btnnext { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 40px; padding: 8px 14px; border: 0; border-radius: var(--hz-r-md); background: var(--hz-success-bg); color: var(--hz-success); font: 600 var(--hz-fs-md)/1.4 var(--hz-font); cursor: default; }
+/* Video */
+.hz--aula .cr-coursetasking-video { position: relative; width: 100%; }
+.hz--aula .cr-coursetasking-video .video-js { display: block; width: 100%; height: auto; max-height: 72vh; aspect-ratio: 16 / 9; background: var(--hz-navy-950); }
+.hz--aula .cr-coursedetails_body_video > div > iframe[id^="yt-"], .hz--aula .cr-coursedetails_body_video iframe.am-iframe-video { display: block; width: 100%; height: auto; max-height: 72vh; aspect-ratio: 16 / 9; border: 0; }
+.hz--aula .cr-video-info { padding: 6px 16px 6px 6px; border-radius: 999px; background: rgba(12, 21, 41, .66); }
+.hz--aula .cr-video-info figure { margin: 0; }
+.hz--aula .cr-video-info figure img { border-radius: 50%; }
+.hz--aula .cr-video-info h6 { margin: 0 0 0 10px; color: var(--hz-white); }
+.hz--aula .cr-video-info h6 span { display: block; margin-top: 2px; color: rgba(255, 255, 255, .8); font-size: var(--hz-fs-xs); }
+.hz--aula .vjs-default-skin .vjs-big-play-button { border-color: var(--hz-gold-400); background: rgba(20, 33, 61, .7); }
+.hz--aula .vjs-default-skin .vjs-play-progress { background: var(--hz-gold-400); }
+.hz--aula .cr-next-curriculum_btn { background: var(--hz-gold-400); color: var(--hz-navy-800); }
+.hz--aula .cr-next-curriculum_btn i::before { color: inherit; }
+.hz--aula .cr-image-wrapper { background: var(--hz-navy-800); }
+.hz--aula .cr-image-wrapper img.cr-background-image--placeholder { display: block; width: 64px; height: 64px; margin: 0 auto; object-fit: none; opacity: .6; }
+
+/* 4. Contenido interactivo (SCORM) ------------------------------------------ */
+.hz--aula .cr-scorm-player { display: flex; flex-direction: column; width: 100%; background: var(--hz-surface); }
+.hz--aula .cr-scorm-header, .hz--aula .cr-scorm-footer { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
+.hz--aula .cr-scorm-header { background: var(--hz-navy-800); }
+.hz--aula .cr-scorm-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hz--aula .cr-scorm-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--hz-side-active); color: var(--hz-gold-400); font-size: var(--hz-fs-xs); font-weight: 700; }
+.hz--aula .cr-scorm-title { overflow: hidden; color: var(--hz-white); font-size: var(--hz-fs-sm); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.hz--aula .cr-scorm-action-btn { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--hz-r-sm); background: var(--hz-side-hover); color: var(--hz-side-text); cursor: pointer; transition: color var(--hz-t-fast) var(--hz-ease); }
+.hz--aula .cr-scorm-action-btn:hover { color: var(--hz-gold-400); }
+.hz--aula .cr-scorm-frame-wrap { position: relative; width: 100%; height: 75vh; min-height: 560px; background: var(--hz-surface-2); }
+.hz--aula .cr-scorm-player:fullscreen { width: 100vw; height: 100vh; }
+.hz--aula .cr-scorm-player:fullscreen .cr-scorm-frame-wrap { flex: 1 1 auto; height: 0; min-height: 0; }
+.hz--aula .cr-scorm-spinner { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--hz-surface-2); color: var(--hz-muted); font-size: var(--hz-fs-sm); }
+.hz--aula .cr-scorm-spinner-ring { width: 40px; height: 40px; border: 3px solid var(--hz-line); border-top-color: var(--hz-navy-800); border-radius: 50%; animation: au-spin .7s linear infinite; }
+@keyframes au-spin { to { transform: rotate(360deg); } }
+.hz--aula .cr-scorm-footer { flex-wrap: wrap; background: var(--hz-tint); }
+.hz--aula .cr-scorm-hint { display: flex; align-items: center; gap: 6px; color: var(--hz-muted); font-size: var(--hz-fs-sm); }
+.hz--aula .cr-scorm-next-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 18px; border-radius: var(--hz-r-md); background: var(--hz-gold-400); color: var(--hz-navy-800); font-size: var(--hz-fs-md); font-weight: 600; text-decoration: none; }
+
+/* 5. Debajo de la lección: pestañas y tarjetas ------------------------------- */
+.hz--aula .cr-coursecontent { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 18px; margin-top: 18px; background: transparent; }
+.hz--aula .cr-coursecontent_body { min-width: 0; padding: 20px 24px 24px; border-radius: var(--hz-r-lg); background: var(--hz-surface); box-shadow: var(--hz-shadow-card); }
+body.hz--aula .cr-coursecontent_tabs.nav-tabs { position: static; flex-wrap: nowrap; margin: 0 0 20px; padding: 4px; border-bottom: 0; }
+.hz--aula .cr-coursecontent_tabs > li { flex: 0 0 auto; }
+body.hz--aula .cr-coursecontent_tabs > li > .nav-link { display: block; width: auto; margin: 0; padding: 8px 14px; color: var(--hz-muted); font: 600 var(--hz-fs-sm)/1.5 var(--hz-font); }
+body.hz--aula .cr-coursecontent_tabs > li > .nav-link::before { content: none; }
+body.hz--aula .cr-coursecontent_tabs > li.active > .nav-link { background: var(--hz-surface); color: var(--hz-navy-800) !important; box-shadow: var(--hz-shadow-sm); }
+.hz--aula .cr-coursecontent_tabs_content { padding: 0; }
+.hz--aula .cr-overview-course { margin: 0; padding: 0; border: 0; }
+.hz--aula .cr-overview-course + .cr-overview-course { margin-top: 28px; }
+body.hz--aula .cr-coursecontent_tabs_content h3 { margin: 0 0 12px; color: var(--hz-navy-800); font-size: var(--hz-fs-xl); line-height: 1.3; }
+body.hz--aula .cr-coursecontent_tabs_content :is(.cr-desc-content, .cr-prerequisites-frame, .cr-noticeboard-item) :is(p, li, div) { color: var(--hz-text-2); font-family: var(--hz-font); font-size: var(--hz-fs-md); line-height: 1.65; }
+.hz--aula .cr-noticeboard-item { margin: 0 0 10px; padding: 14px 16px; border: 0; border-radius: var(--hz-r-md); background: var(--hz-tint); }
+.hz--aula .cr-noticeboard_date, .hz--aula .au-muted { color: var(--hz-muted); font-size: var(--hz-fs-xs); }
+.hz--aula .cr-coursecontent_sidebar { width: auto; max-width: none; margin: 0; border: 0; background: transparent; }
+.hz--aula .cr-course-sidebar { position: static; display: grid; gap: 18px; width: auto; max-width: none; }
+.hz--aula .cr-coursecontent_sidebar :is(.cr-course-card, .am-similar-user) { margin: 0; padding: 18px 20px; border: 0; border-radius: var(--hz-r-lg); background: var(--hz-surface); box-shadow: var(--hz-shadow-card); }
+.hz--aula .cr-coursecontent_sidebar :is(.cr-course-details, .cr-course-includes, .cr-course-includes.cr-course-rating-wrap) { margin: 0; padding: 0; border: 0; }
+body.hz--aula .cr-coursecontent_sidebar :is(h2, h3, h3 a) { font-family: var(--hz-font-display) !important; }
+body.hz--aula .cr-coursecontent_sidebar h2 { margin: 0 0 12px; color: var(--hz-navy-800); font-size: var(--hz-fs-lg); line-height: 1.35; }
+body.hz--aula .cr-coursecontent_sidebar :is(p, span, em, li) { font-family: var(--hz-font); letter-spacing: normal; }
+.hz--aula .cr-includes-list { display: grid; gap: 8px; margin: 0; padding: 0; }
+.hz--aula .cr-includes-value { color: var(--hz-navy-800); font-weight: 600; }
+.hz--aula .cr-includes-label { color: var(--hz-text-2); }
+.hz--aula .am-similar-user h3, .hz--aula .am-similar-user h3 a { color: var(--hz-navy-800); font-size: var(--hz-fs-lg); }
+
+/* 6. Tests y sesiones en vivo: tarjeta sin márgenes dobles --------------------- */
+body.hz--aula .cr-lp { max-width: none; padding: 28px 32px 32px; font-family: var(--hz-font); }
+
+/* 7. Pantallas pequeñas ------------------------------------------------------- */
+@media (min-width: 1200px) {
+    .au-wide .hz--aula .au-side { margin-left: -304px; visibility: hidden; }
+}
+@media (max-width: 1199px) {
+    .hz--aula .au-side { position: fixed; inset: 0 auto 0 0; z-index: 1060; width: min(304px, 86vw); transform: translateX(-100%); visibility: hidden; transition: transform var(--hz-t) var(--hz-ease), visibility 0s var(--hz-t); }
+    .au-open .hz--aula .au-side { transform: none; visibility: visible; transition: transform var(--hz-t) var(--hz-ease); }
+    .au-open .hz--aula .au-scrim { position: fixed; inset: 0; z-index: 1055; display: block; background: rgba(12, 21, 41, .5); }
+}
+@media (max-width: 991px) {
+    .hz--aula .cr-coursecontent { grid-template-columns: minmax(0, 1fr); }
+    .hz--aula .au-progress__label, .hz--aula .au-share span, .hz--aula .au-progress .hz-btn span { display: none; }
+}
+@media (max-width: 640px) {
+    .hz--aula .au-top { gap: 10px; padding: 0 12px; }
+    body.hz--aula .hz-btn.au-share { display: none; }
+    .hz--aula .cr-coursedetails_body { padding: 14px 12px 96px; }
+    .hz--aula .cr-coursedetails_body_video:has(.cr-coursedetails_article) { padding: 20px 18px; }
+    .hz--aula .cr-coursecontent_body { padding: 14px 16px 20px; }
+    body.hz--aula .cr-lp { padding: 20px 16px 24px; }
+    .hz--aula .cr-scorm-frame-wrap { min-height: 420px; }
+}
+@media (prefers-reduced-motion: reduce) { .hz--aula .au-side, .hz--aula .au-sec__head svg { transition: none; } }

@@ -2801,8 +2801,10 @@ if (!function_exists('currentPageTitle')) {
             return null;
         }
         $titles = [
+            'courses.student.home' => 'Inicio', 'courses.student.calendar' => 'Calendario', 'courses.student.grades' => 'Mis calificaciones',
+            'courses.tutor.home' => 'Inicio', 'courses.tutor.gradebook' => 'Calificaciones', 'courses.tutor.question-bank' => 'Banco de preguntas',
             'courses.course-list' => 'Mis cursos', 'checkout' => 'Finalizar compra', 'thank-you' => 'Gracias por tu compra', 'payment.pending' => 'Pago pendiente',
-            'courses.tutor.courses' => 'Gestionar cursos', 'courses.tutor.create-course' => 'Crear curso', 'courses.tutor.edit-course' => 'Editar curso',
+            'courses.tutor.courses' => 'Mis cursos', 'courses.tutor.create-course' => 'Crear curso', 'courses.tutor.edit-course' => 'Editar curso',
             'courses.tutor.course-enrollees' => 'Inscritos del curso', 'courses.tutor.schedule-live-stream' => 'Programar transmisión', 'courses.tutor.manage-live-streams' => 'Transmisiones en vivo',
             'courses.tutor.assignments' => 'Tareas de los alumnos', 'courses.bundles.index' => 'Paquetes de cursos', 'courses.search-courses' => 'Catálogo de cursos',
             'student.certificate-list' => 'Mis certificados', 'student.invoices' => 'Mis facturas', 'student.favourites' => 'Mis favoritos', 'student.billing-detail' => 'Datos de facturación',

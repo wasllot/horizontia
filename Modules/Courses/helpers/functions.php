@@ -136,10 +136,37 @@ if(!function_exists('courseMenuOptions')) {
             case 'tutor':
                 return [
                     [
+                        'tutorSortOrder' => 1,
+                        'route' => 'courses.tutor.home',
+                        'onActiveRoute' => ['courses.tutor.home'],
+                        'title' => 'Inicio',
+                        'icon'  => '<i><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9"/></svg></i>',
+                        'accessibility' => ['tutor'],
+                        'disableNavigate' => true,
+                    ],
+                    [
+                        'tutorSortOrder' => 8,
+                        'route' => 'courses.tutor.gradebook',
+                        'onActiveRoute' => ['courses.tutor.gradebook'],
+                        'title' => 'Calificaciones',
+                        'icon'  => '<i><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></i>',
+                        'accessibility' => ['tutor'],
+                        'disableNavigate' => true,
+                    ],
+                    [
+                        'tutorSortOrder' => 8,
+                        'route' => 'courses.tutor.question-bank',
+                        'onActiveRoute' => ['courses.tutor.question-bank'],
+                        'title' => 'Banco de preguntas',
+                        'icon'  => '<i><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></i>',
+                        'accessibility' => ['tutor'],
+                        'disableNavigate' => true,
+                    ],
+                    [
                         'tutorSortOrder' => 4,
                         'route' => 'courses.tutor.courses',
                         'onActiveRoute' => ['courses.tutor.courses', 'courses.tutor.edit-course', 'courses.tutor.create-course'],
-                        'title' => __('courses::courses.manage_courses'),
+                        'title' => 'Mis cursos',
                         'icon'  => '<i class="am-icon-book-1"></i>',
                         'accessibility' => ['tutor'],
                         'disableNavigate' => true,
@@ -184,6 +211,33 @@ if(!function_exists('courseMenuOptions')) {
                 break;
             case 'student':
                 return [
+                    [
+                        'studentSortOrder' => 1,
+                        'route' => 'courses.student.home',
+                        'onActiveRoute' => ['courses.student.home'],
+                        'title' => 'Inicio',
+                        'icon'  => '<i><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9"/></svg></i>',
+                        'accessibility' => ['student'],
+                        'disableNavigate' => true,
+                    ],
+                    [
+                        'studentSortOrder' => 4,
+                        'route' => 'courses.student.calendar',
+                        'onActiveRoute' => ['courses.student.calendar'],
+                        'title' => 'Calendario',
+                        'icon'  => '<i><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>',
+                        'accessibility' => ['student'],
+                        'disableNavigate' => true,
+                    ],
+                    [
+                        'studentSortOrder' => 4,
+                        'route' => 'courses.student.grades',
+                        'onActiveRoute' => ['courses.student.grades'],
+                        'title' => 'Mis calificaciones',
+                        'icon'  => '<i><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></i>',
+                        'accessibility' => ['student'],
+                        'disableNavigate' => true,
+                    ],
                     [
                         'route' => 'courses.course-list',
                         'studentSortOrder' => 3,

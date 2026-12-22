@@ -49,12 +49,12 @@ class PrivateAcademyModeTest extends TestCase
         $this->getJson('/api/tutor-available-slots')->assertNotFound();
     }
 
-    public function test_student_marketplace_pages_404_but_bookings_landing_redirects_to_my_courses(): void
+    public function test_student_marketplace_pages_404_but_bookings_landing_redirects_to_the_home(): void
     {
         $this->academy();
         $student = $this->student();
 
-        $this->actingAs($student)->get('/estudiante/reservas')->assertRedirect(route('courses.course-list'));
+        $this->actingAs($student)->get('/estudiante/reservas')->assertRedirect(route('courses.student.home'));
         foreach (['/estudiante/favoritos', '/estudiante/disputas'] as $uri) {
             $this->actingAs($student)->get($uri)->assertNotFound();
         }
@@ -62,18 +62,18 @@ class PrivateAcademyModeTest extends TestCase
         $this->actingAs($student, 'sanctum')->getJson('/api/dispute-listing')->assertNotFound();
     }
 
-    public function test_instructor_lands_on_the_course_list_and_loses_booking_and_payout_pages(): void
+    public function test_instructor_lands_on_the_home_and_loses_booking_and_payout_pages(): void
     {
         $this->academy();
         $tutor = $this->tutor();
 
-        $this->actingAs($tutor)->get('/tutor/panel')->assertRedirect(route('courses.tutor.courses'));
+        $this->actingAs($tutor)->get('/tutor/panel')->assertRedirect(route('courses.tutor.home'));
         foreach (['/tutor/pagos', '/tutor/reservas/gestionar-materias', '/tutor/reservas/gestionar-sesiones', '/tutor/disputas'] as $uri) {
             $this->actingAs($tutor)->get($uri)->assertNotFound();
         }
         $this->actingAs($tutor, 'sanctum')->getJson('/api/user-withdrawal')->assertNotFound();
-        $this->assertSame(route('courses.tutor.courses', absolute: false), $tutor->redirect_after_login);
-        $this->assertSame(route('courses.course-list', absolute: false), $this->student()->redirect_after_login);
+        $this->assertSame(route('courses.tutor.home', absolute: false), $tutor->redirect_after_login);
+        $this->assertSame(route('courses.student.home', absolute: false), $this->student()->redirect_after_login);
     }
 
     public function test_admin_loses_marketplace_modules_but_keeps_course_and_payment_ones(): void

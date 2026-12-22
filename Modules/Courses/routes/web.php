@@ -39,6 +39,10 @@ Route::middleware(['locale', 'maintenance', 'enabled:courses'])->as('courses.')-
         Route::get('/curso/editar/{tab}/{id}', CreateCourse::class)->name('edit-course');
         Route::get('/tutor/programar-transmision', \Modules\Courses\Livewire\Pages\Tutor\LiveStreams\ScheduleLiveStream::class)->name('schedule-live-stream');
         Route::get('/tutor/transmisiones', \Modules\Courses\Livewire\Pages\Tutor\LiveStreams\ManageLiveStreams::class)->name('manage-live-streams');
+        Route::get('/tutor/inicio', \Modules\Courses\Livewire\Pages\Tutor\TutorHome\TutorHome::class)->name('home');
+        Route::get('/tutor/calificaciones', \Modules\Courses\Livewire\Pages\Tutor\Gradebook\Gradebook::class)->name('gradebook');
+        Route::get('/tutor/calificaciones/{course}.csv', [\Modules\Courses\Http\Controllers\GradebookExportController::class, 'csv'])->whereNumber('course')->name('gradebook.csv');
+        Route::get('/tutor/banco-de-preguntas', \Modules\Courses\Livewire\Pages\Tutor\QuestionBank\QuestionBank::class)->name('question-bank');
         Route::get('/tutor/tareas', CourseAssignments::class)->name('assignments');
         Route::get('/tutor/estudio-de-contenido', \App\Livewire\Pages\Common\ContentStudio\ContentStudio::class)->name('content-studio');
         Route::get('/curso/{course}/inscritos', \Modules\Courses\Livewire\Pages\Common\CourseEnrollees::class)->whereNumber('course')->name('course-enrollees');
@@ -60,6 +64,11 @@ Route::middleware(['locale', 'maintenance', 'enabled:courses'])->as('courses.')-
     });
 
     Route::get('/aula/{slug}', CourseTaking::class)->middleware(['auth', 'verified'])->name('course-taking');
+    Route::middleware(['auth', 'verified', 'onlineUser', 'role:student'])->prefix('estudiante')->name('student.')->group(function () {
+        Route::get('/inicio', \Modules\Courses\Livewire\Pages\Student\StudentHome\StudentHome::class)->name('home');
+        Route::get('/calendario', \Modules\Courses\Livewire\Pages\Student\StudyCalendar\StudyCalendar::class)->name('calendar');
+        Route::get('/calificaciones', \Modules\Courses\Livewire\Pages\Student\MyGrades\MyGrades::class)->name('grades');
+    });
     Route::get('/mis-cursos', CourseList::class)->middleware(['auth', 'verified', 'role:student'])->name('course-list');
 
     Route::get('curso/{course}/inscritos.csv', [\Modules\Courses\Http\Controllers\EnrolleesExportController::class, 'csv'])->middleware(['auth', 'verified'])->whereNumber('course')->name('enrollees.csv');

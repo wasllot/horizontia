@@ -250,12 +250,12 @@
 @endunless
                 @if(\Nwidart\Modules\Facades\Module::has('courses') && \Nwidart\Modules\Facades\Module::isEnabled('courses') && function_exists('courseMenuOptions'))
                     @php
-                        $courseMenuOptions = courseMenuOptions('student');
+                        $myCourses = collect(courseMenuOptions('student'))->firstWhere('route', 'courses.course-list');
                     @endphp
                     <li>
-                        <a href="{{ route($courseMenuOptions[0]['route']) }}">
-                            {!! $courseMenuOptions[0]['icon'] !!}
-                            {{ $courseMenuOptions[0]['title'] }}
+                        <a href="{{ route($myCourses['route']) }}">
+                            {!! $myCourses['icon'] !!}
+                            {{ $myCourses['title'] }}
                         </a>
                     </li>
                 @endif

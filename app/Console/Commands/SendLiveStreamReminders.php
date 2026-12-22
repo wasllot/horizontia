@@ -32,7 +32,7 @@ class SendLiveStreamReminders extends Command
         $streams = CourseLiveStream::where('status', CourseLiveStream::STATUS_SCHEDULED)
             ->whereNotNull('notify_hours_before')->where('notify_hours_before', '>', 0)
             ->whereNull('reminded_at')
-            ->where('date_time', '>', $now)
+            ->where('date_time', '>', CourseLiveStream::clock())
             ->with('course')
             ->get();
 

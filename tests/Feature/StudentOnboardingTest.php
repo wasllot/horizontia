@@ -6,7 +6,7 @@ use App\Models\CourseCertificate;
 use App\Services\StudentOnboardingService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
-use Modules\Courses\Livewire\Pages\Student\CourseList\CourseList;
+use Modules\Courses\Livewire\Pages\Student\StudentHome\StudentHome;
 use Modules\Courses\Models\Course;
 use Modules\Courses\Models\Curriculum;
 use Modules\Courses\Models\Enrollment;
@@ -114,15 +114,12 @@ class StudentOnboardingTest extends TestCase
         $this->assertNull($this->svc->forStudent($this->admin()));
     }
 
-    public function test_my_courses_shows_the_card_and_the_dismiss_button_hides_it(): void
+    public function test_the_student_home_shows_the_card_and_the_dismiss_button_hides_it(): void
     {
-        $page = Livewire::actingAs($this->student())->test(CourseList::class)->assertSee('Tus primeros pasos')->assertSee('Completa tu perfil')->assertSee('Ir a mi perfil');
+        $page = Livewire::actingAs($this->student())->test(StudentHome::class)->assertSee('Tus primeros pasos')->assertSee('Completa tu perfil')->assertSee('Ir a mi perfil');
 
         $page->call('dismissOnboarding')->assertDontSee('Tus primeros pasos');
         $this->assertNotNull($this->student()->fresh()->onboarding_dismissed_at);
 
-        // al buscar dentro de «Mis cursos» no estorba
-        $this->student()->forceFill(['onboarding_dismissed_at' => null])->save();
-        Livewire::actingAs($this->student())->test(CourseList::class)->set('keyword', 'excel')->assertDontSee('Tus primeros pasos');
     }
 }

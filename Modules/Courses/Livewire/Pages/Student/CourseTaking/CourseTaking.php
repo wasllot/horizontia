@@ -61,11 +61,12 @@ class CourseTaking extends Component
         'WhatsApp' => 'am-icon-whatsapp',
     ];
 
-    #[Url]
+    // Fully qualified: `Url` collides with the URL facade imported above (class names ignore case).
+    #[\Livewire\Attributes\Url]
     public $redirect = 'courses-list';
 
     /** ?leccion=ID opens that lesson; without it a student resumes at the first lesson they have not completed. */
-    #[Url(as: 'leccion')]
+    #[\Livewire\Attributes\Url(as: 'leccion')]
     public $startLesson = null;
 
     public function mount()
@@ -165,7 +166,7 @@ class CourseTaking extends Component
                 'noticeboards',
                 'liveStreams' => function ($q) {
                     $q->where('status', \Modules\Courses\Models\CourseLiveStream::STATUS_SCHEDULED)
-                      ->where('date_time', '>', now())
+                      ->where('date_time', '>', \Modules\Courses\Models\CourseLiveStream::clock())
                       ->orderBy('date_time', 'asc');
                 },
                 'sections' => function ($query) {
@@ -233,7 +234,42 @@ class CourseTaking extends Component
             ? \Modules\Courses\Models\Enrollment::where('student_id', Auth::id())->where('course_id', $this->course->id)->with('session')->first()?->session
             : null;
 
-        return view('courses::livewire.student.course-taking.course-taking', ['course' => $this->course, 'totalArticles' => $this->totalArticles, 'totalVideos' => $totalVideos, 'myDate' => $myDate])->extends('courses::layouts.app', ['title' => html_entity_decode((string) $this->course->title)]);
+        $doneLessons = $this->doneLessons();
+
+        return view('courses::livewire.student.course-taking.course-taking', [
+            'course' => $this->course, 'totalArticles' => $this->totalArticles, 'totalVideos' => $totalVideos, 'myDate' => $myDate,
+            'doneLessons' => $doneLessons, 'lesson' => $this->lessonHeader($doneLessons),
+            'lessonIcons' => ['article' => 'file', 'assignment' => 'pencil', 'live' => 'video', 'scorm' => 'layers', 'genially_link' => 'layers'],
+        ])->extends('courses::layouts.app', ['title' => html_entity_decode((string) $this->course->title)]);
+    }
+
+    /** Lessons this person has finished, read fresh: `course` is cached for the whole visit. */
+    private function doneLessons(): array
+    {
+        $lessons = $this->course->sections->flatMap(fn ($section) => $section->curriculums);
+        $watched = \Modules\Courses\Models\Watchtime::where('user_id', Auth::id())->whereIn('curriculum_id', $lessons->pluck('id'))->pluck('duration', 'curriculum_id');
+
+        return $lessons->filter(fn ($l) => (int) $l->content_length > 0 && (int) ($watched[$l->id] ?? 0) >= (int) $l->content_length)->pluck('id')->all();
+    }
+
+    /** Where the open lesson sits in the course and, for students, its deadline. */
+    private function lessonHeader(array $doneLessons): ?object
+    {
+        $lessons = $this->course->sections->flatMap(fn ($section) => $section->curriculums)->values();
+        $index = $lessons->search(fn ($l) => $l->id == ($this->activeCurriculum['id'] ?? null));
+        if ($index === false) {
+            return null;
+        }
+        $enrolledAt = $this->role == 'student'
+            ? \Modules\Courses\Models\Enrollment::where('student_id', Auth::id())->where('course_id', $this->course->id)->latest('id')->value('created_at') : null;
+
+        return (object) [
+            'section' => $this->course->sections->firstWhere('id', $lessons[$index]->section_id)?->title,
+            'number' => $index + 1,
+            'total' => $lessons->count(),
+            'done' => in_array($lessons[$index]->id, $doneLessons),
+            'due' => $enrolledAt ? $lessons[$index]->dueFor($enrolledAt) : null,
+        ];
     }
 
     public function loadData()
@@ -267,6 +303,7 @@ class CourseTaking extends Component
         }
 
         $this->activeCurriculum = $this->activeFrom($curriculum);
+        $this->startLesson = $curriculum->id;   // the address follows the open lesson, so reloading stays on it
         $this->setActiveCurriculmPath();
     }
 

@@ -1,14 +1,11 @@
 <div class="cr-all-courses" wire:init="loadData">
     <div class="cr-page-heading">
         <div class="cr-headingbox">
-            <h2>{{ __('courses::courses.all_courses') }}</h2>
-            <p>{{ __('courses::courses.explore_courses') }}</p>
+            <h2>Mis cursos</h2>
+            <p>Crea, edita y da seguimiento a los cursos que impartes.</p>
         </div>
-        <a class="am-btn cr-btn" href="{{ route('courses.tutor.create-course') }}">
-            {{ __('courses::courses.create_course') }}
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path d="M3.75 9H9M14.25 9H9M9 9V3.75M9 9V14.25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+        <a class="hz-btn" href="{{ route('courses.tutor.create-course') }}">
+            <x-panel.icon name="plus" /> {{ __('courses::courses.create_course') }}
         </a>
     </div>
     <div class="cr-stats-arae">
@@ -100,78 +97,27 @@
         </div>
     </div>
 
-    <div class="cr-filter-area">
-        <div class="at-form-group">
-            <input type="text" class="at-form-control" placeholder="{{ __('courses::courses.search_by_keyword') }}" wire:model.live.debounce.500ms='filters.keyword'>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d="M13.9997 14L11.5756 11.576M11.5756 11.576C12.6614 10.4902 13.333 8.99023 13.333 7.33337C13.333 4.01967 10.6467 1.33337 7.33301 1.33337C4.0193 1.33337 1.33301 4.01967 1.33301 7.33337C1.33301 10.6471 4.0193 13.3334 7.33301 13.3334C8.98986 13.3334 10.4899 12.6618 11.5756 11.576Z" stroke="#585858" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-        </div>
-        <div class="cr-filters">
-            @if ($showClearFilters)
-                <span class="cr-clear-filter" wire:click="resetFilters">{{ __('courses::courses.clear_all_filters') }}
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
-                        <g opacity="0.7">
-                        <path d="M3.5 10.5L10.5 3.5M3.5 3.5L10.5 10.5" stroke="#585858" stroke-width="1.3125" stroke-linecap="round" stroke-linejoin="round"/>
-                        </g>
-                    </svg>
-                </span>
-            @endif
-            <div class="at-form-group" wire:ignore>
-                <select class="am-select2" data-componentid="@this" id="sort-select" data-live="true" data-searchable="false" data-wiremodel="filters.sort">
-                    <option value="desc">{{ __('courses::courses.newest_first') }}</option>
-                    <option value="asc">{{ __('courses::courses.oldest_first') }}</option>
-                </select>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M4 6L8 10L12 6" stroke="#585858" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+    <div class="st-toolbar">
+        <input type="search" class="form-control" placeholder="{{ __('courses::courses.search_by_keyword') }}" aria-label="Buscar en mis cursos" wire:model.live.debounce.500ms="filters.keyword">
+        <select class="form-select" wire:model.live="filters.sort" aria-label="Ordenar">
+            <option value="desc">Más recientes</option>
+            <option value="asc">Más antiguos</option>
+        </select>
+        <select class="form-select" wire:model.live="filters.category_id" aria-label="Categoría">
+            <option value="">Categorías</option>
+            @foreach ($categories ?? [] as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach
+        </select>
+        <select class="form-select" wire:model.live="filters.status" aria-label="Estado">
+            <option value="">Estados</option>
+            @foreach ($statuses ?? [] as $status => $key)<option value="{{ $status }}">{{ __('courses::courses.' . $status) }}</option>@endforeach
+        </select>
+        @if (isPaidSystem())
+            <div class="st-range" role="group" aria-label="{{ __('courses::courses.price_range') }}">
+                <input type="number" min="0" class="form-control" placeholder="$ mín." aria-label="Precio mínimo" wire:model.live.debounce.600ms="filters.min_price">
+                <input type="number" min="0" class="form-control" placeholder="$ máx." aria-label="Precio máximo" wire:model.live.debounce.600ms="filters.max_price">
             </div>
-            <div class="at-form-group" wire:ignore>
-                <select class="am-select2"  data-componentid="@this" id="category-select" data-live="true" data-searchable="true" data-wiremodel="filters.category_id">
-                    <option value="">{{ __('courses::courses.select_a_category') }}</option>
-                    @if (!empty($categories))
-                        @foreach($categories as $category)
-                            <option value="{{ $category->id }}">{{ $category->name }}</option>
-                        @endforeach
-                    @endif
-                </select>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M4 6L8 10L12 6" stroke="#585858" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </div>
-            @if (isPaidSystem())    
-                <div class="at-form-group cr-price-dropdown" wire:ignore>
-                    <span>{{ __('courses::courses.price_range') }}
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <path d="M4 6L8 10L12 6" stroke="#585858" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    </span>
-                    <div class="cr-price-range" style="display: none;">
-                        <div class="form-group ">
-                            <label class="am-important" for="course-title">{{ __('courses::courses.price_range') }}</label>
-                            <div class="form-group-two-wrap">
-                                <input class="form-control" type="number" id="cr_min_price" placeholder="{{ __('courses::courses.min_price') }}">
-                                <input class="form-control" type="number" id="cr_max_price" placeholder="{{ __('courses::courses.max_price') }}">
-                            </div>
-                            <div id="sliderrange" class="cr-slider-range"></div>
-                        </div>
-                    </div>
-                </div>
-            @endif
-            <div class="at-form-group" wire:ignore>
-                <select class="am-select2"  data-componentid="@this" id="status-select" data-live="true" data-searchable="false" data-wiremodel="filters.status">
-                    <option value="">{{ __('courses::courses.select_status') }}</option>
-                    @if (!empty($statuses))
-                        @foreach ($statuses as $status => $key)
-                            <option value="{{ $status }}">{{ __('courses::courses.'. $status) }}</option>
-                        @endforeach
-                    @endif
-                </select>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M4 6L8 10L12 6" stroke="#585858" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </div>
-        </div>
+        @endif
+        @if ($showClearFilters)<button type="button" class="hz-link st-linkbtn" wire:click="resetFilters">{{ __('courses::courses.clear_all_filters') }}</button>@endif
     </div>
     <div class="am-table-area">
         <div class="am-courses-table">
@@ -181,7 +127,7 @@
                         <th>{{ __('courses::courses.course_title') }}</th>
                         <th>{{ __('courses::courses.category') }}</th>
                         <th>{{ __('courses::courses.price') }}</th>
-                        <th>{{ __('courses::courses.enrolled_students') }}</th>
+                        <th>Alumnos</th>
                         <th>{{ __('courses::courses.status') }}</th>
                     </tr>
                 </thead>
@@ -206,45 +152,23 @@
                                             <span>
                                                 {{ html_entity_decode($course->title) }}
                                                 @if (empty($course->thumbnail?->path) || !mediaExists($course->thumbnail->path ?? ''))
-                                                    <span title="Este curso no tiene imagen de portada. Sube una en Editar curso → Media." style="display:inline-block;margin-left:6px;background:#fed304;color:#14213d;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;vertical-align:middle;cursor:help;">SIN IMAGEN</span>
+                                                    <x-panel.badge tone="warning" title="Este curso no tiene imagen de portada. Sube una en Editar curso → Media.">Sin portada</x-panel.badge>
                                                 @endif
                                             </span>
                                         </div>
                                     </td>
                                     <td data-label="{{ __('courses::courses.category') }}">{{ $course->category?->name }}</td>
                                     <td data-label="{{ __('courses::courses.price') }}">{{isPaidSystem() && !empty($course->pricing?->final_price)? formatAmount($course->pricing?->final_price) : __('courses::courses.free') }}</td>
-                                    <td data-label="{{ __('courses::courses.enrolled_students') }}">
-                                        <div class="student-list">
-                                            @if(!empty($course->enrollments) && $course->enrollments->isNotEmpty())
-                                                <div class="cr-avatar-group">
-                                                    @foreach ($course->enrollments->take(5) as $enrollment)
-                                                        @if (!empty($enrollment->student?->image) && mediaExists($enrollment->student?->image))
-                                                            <img class="cr-avatar" src="{{ resizedImage($enrollment->student?->image, 26, 26) }}" alt="{{$enrollment->student?->image}}" />
-                                                        @else
-                                                            <img class="cr-avatar" src="{{ setting('_general.default_avatar_for_user') ? url(mediaUrl(setting('_general.default_avatar_for_user')[0]['path'])) : resizedImage('placeholder.png', 50, 50) }}" alt="{{ $enrollment->student?->image }}" />
-                                                        @endif
-                                                    @endforeach
-                                                </div>
-                                                <span>
-                                                    @if($course->enrollments_count == 1)
-                                                        {{ __('courses::courses.total_enrolled_student') }}
-                                                    @else
-                                                        {{ __('courses::courses.total_enrolled_students', ['count' => $course->enrollments_count]) }} 
-                                                    @endif
-                                                </span>
-                                            @else
-                                                <span>
-                                                    {{ __('courses::courses.no_enrolled_students') }}
-                                                </span>
-                                            @endif
-                                        </div>
+                                    <td data-label="Alumnos">
+                                        @if ($course->enrollments_count)
+                                            <a class="hz-link" href="{{ $course->enrolleesUrl() }}">{{ $course->enrollments_count }} {{ $course->enrollments_count == 1 ? 'alumno' : 'alumnos' }}</a>
+                                        @else
+                                            <span class="text-nowrap">Sin alumnos</span>
+                                        @endif
                                     </td>
                                     <td data-label="{{ __('courses::courses.status') }}">
                                         <div class="cr-status-wrap">
-                                            <span class="cr-status">
-                                                <span style="background-color: {{ $course->status_color ?? '#008000' }};" class="cr-dot active"></span>
-                                                {{ __('courses::courses.' . $course->status) }}
-                                            </span>
+                                            <x-panel.badge :tone="['active' => 'success', 'under_review' => 'warning', 'need_revision' => 'danger'][$course->status] ?? 'neutral'">{{ __('courses::courses.' . $course->status) }}</x-panel.badge>
                                             <div class="am-itemdropdown">
                                                 <a href="javascript:void(0);" id="am-itemdropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                     <i>
@@ -405,101 +329,4 @@
 </div>
 @push('styles')
     <link rel="stylesheet" href="{{ asset('modules/courses/css/main.css') }}">
-    <link rel="stylesheet" href="{{ asset('modules/courses/css/nouislider.min.css') }}">
 @endpush
-@push('scripts')
-<script defer src="{{ asset('modules/courses/js/nouislider.min.js')}}"></script>
-    <script type="text/javascript" data-navigate-once>
-        var component = '';
-        var slider = '';
-        document.addEventListener('livewire:navigated', function() {
-            component = @this;
-        },{ once: true });
-
-        document.addEventListener('loadPageJs', (event) => {
-            setTimeout(function() {
-                initPriceRange();
-            }, 50);
-        });
-
-        document.addEventListener('resetFilters', (event) => {
-            resetFilters();
-        });
-
-        function resetFilters() {
-            slider.noUiSlider.reset();
-            $('#category-select').val('').trigger('change.select2');
-            $('#sort-select').val('desc').trigger('change.select2');
-            $('#status-select').val('').trigger('change.select2');
-        }
-
-        function initPriceRange() {
-            slider = document.getElementById('sliderrange');
-            if (slider && !slider.noUiSlider) {
-                noUiSlider.create(slider, {
-                    start: [0, 1000],
-                    connect: true,
-                    range: {
-                        'min': 0,
-                        'max': 1000
-                    }
-                });
-
-                var minPriceInput = document.getElementById('cr_min_price');
-                var maxPriceInput = document.getElementById('cr_max_price');
-
-                slider.noUiSlider.on('update', function (values, handle) {
-                    var value = values[handle];
-                    if (handle) {
-                        maxPriceInput.value = Math.round(value);
-                    } else {
-                        minPriceInput.value = Math.round(value);
-                    }
-                });
-
-                slider.noUiSlider.on('change', function (values, handle) {
-                    var minValue = Math.round(values[0]);
-                    var maxValue = Math.round(values[1]);
-                    component.set('filters.min_price', minValue);
-                    component.set('filters.max_price', maxValue);
-                });
-
-                minPriceInput.addEventListener('change', function () {
-                    slider.noUiSlider.set([this.value, null]);
-                });
-
-                maxPriceInput.addEventListener('change', function () {
-                    slider.noUiSlider.set([null, this.value]);
-                });
-            }
-        }
-        document.addEventListener('DOMContentLoaded', function( ) {
-            jQuery(document).ready(function() {
-                jQuery('.cr-price-dropdown').on('click', function(event) {
-                    event.stopPropagation();
-                    jQuery('.cr-price-range').toggle();
-                });
-
-                jQuery('.cr-price-range *').on('click', function(event) {
-                    event.stopPropagation();
-                });
-            
-
-                jQuery(document).on('click', function(event) {
-                    if (!jQuery(event.target).closest('.cr-price-range').length && !jQuery(event.target).hasClass('cr-price-dropdown')) {
-                        jQuery('.cr-price-range').hide();
-                    }
-                });
-                
-                $(document).on('change', '#cr_min_price, #cr_max_price', function(event){
-
-                    let minValue = $('#cr_min_price').val();
-                    let maxValue = $('#cr_max_price').val();
-                    @this.set('filters.min_price', minValue);
-                    @this.set('filters.max_price', maxValue);
-                });
-            });
-        });
-
-    </script>
- @endpush

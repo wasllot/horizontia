@@ -1,117 +1,63 @@
-<div>
-    <div class="am-profile-setting">
-        <div class="am-profile-setting_head">
-            <h3>{{ __('courses::courses.assignments') ?? 'Tareas / Assignments' }}</h3>
-        </div>
-        <div class="am-profile-setting_content">
-            <div class="am-filter-wrap mb-4 d-flex justify-content-between">
-                <input type="text" wire:model.live.debounce.300ms="search" class="form-control" placeholder="Buscar por alumno o tarea..." style="max-width: 300px;">
-                <select wire:model.live="filterStatus" aria-label="Filtrar por estado" class="form-control" style="max-width: 200px;">
-                    <option value="">Todos</option>
-                    <option value="submitted">Pendientes de calificar</option>
-                    <option value="graded">Calificados</option>
-                </select>
-            </div>
+<div class="st" data-testid="assignments">
+    <header class="hz-dash__head">
+        <div><h1>Tareas y evaluaciones</h1><p>Los tests se califican solos. Aquí ajustas una nota o escribes un comentario para el alumno.</p></div>
+        <div class="hz-dash__actions"><a class="hz-btn hz-btn--secondary" href="{{ route('courses.tutor.gradebook') }}">Ver calificaciones</a></div>
+    </header>
 
-            <div class="table-responsive">
-                <table class="table am-table">
-                    <thead>
-                        <tr>
-                            <th>Alumno</th>
-                            <th>Curso / Tarea</th>
-                            <th>Archivo</th>
-                            <th>Estado</th>
-                            <th>Puntuación</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($submissions as $submission)
-                            <tr>
-                                <td>{{ $submission->user->profile->full_name ?? 'Alumno' }}</td>
-                                <td>
-                                    <strong>{{ $submission->curriculum->title ?? '' }}</strong><br>
-                                    <small>{{ $submission->curriculum->section->course->title ?? '' }}</small>
-                                </td>
-                                <td>
-                                    @if($submission->file_path)
-                                        <a href="{{ lessonMediaUrl($submission->file_path) }}" target="_blank" class="am-btn am-btn-sm"><i class="am-icon-download"></i> Descargar</a>
-                                    @else
-                                        -
-                                    @endif
-                                </td>
-                                <td>
-                                    @if($submission->status == 'submitted')
-                                        <span class="badge bg-warning text-dark">Pendiente</span>
-                                    @else
-                                        <span class="badge bg-success">Calificado</span>
-                                    @endif
-                                </td>
-                                <td>{{ $submission->score !== null ? $submission->score . '/100' : '-' }}</td>
-                                <td>
-                                    <button wire:click="openGradingModal({{ $submission->id }})" class="am-btn am-btn-sm" style="min-width: 100px;">
-                                        {{ $submission->status == 'submitted' ? 'Calificar' : 'Editar Calificación' }}
-                                    </button>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center">No hay tareas enviadas.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-            
-            <div class="mt-3">
-                {{ $submissions->links() }}
-            </div>
+    <section>
+        <div class="st-filters">
+            <input type="search" class="form-control" wire:model.live.debounce.300ms="search" placeholder="Buscar por alumno o test" aria-label="Buscar por alumno o test">
+            <select class="form-select" wire:model.live="filterStatus" aria-label="Filtrar por estado">
+                <option value="">Todos</option>
+                <option value="submitted">Por calificar</option>
+                <option value="graded">Calificados</option>
+            </select>
         </div>
-    </div>
 
-    <!-- Modal para calificar -->
-    <div wire:ignore.self class="modal fade" id="gradingModal" tabindex="-1" aria-labelledby="gradingModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="gradingModalLabel">Calificar Tarea</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" wire:click="closeGradingModal()"></button>
+        <div class="st-list" wire:loading.class="is-busy" wire:target="search,filterStatus,gotoPage,nextPage,previousPage">
+            @forelse ($submissions as $s)
+                <div class="st-item" wire:key="sub-{{ $s->id }}">
+                    <span @class(['st-score', 'is-ok' => $s->passed_at, 'is-bad' => $s->score !== null && !$s->passed_at])>{{ $s->score ?? '–' }}</span>
+                    <span class="st-item__text">
+                        <strong>{{ $s->user?->profile?->full_name ?: 'Alumno' }}</strong>
+                        <small>{{ $s->curriculum?->title }} · {{ html_entity_decode((string) $s->curriculum?->section?->course?->title) }} · {{ dateEs($s->updated_at, 'j M Y') }}</small>
+                        @if ($s->tutor_feedback)<span class="st-feedback">{{ $s->tutor_feedback }}</span>@endif
+                    </span>
+                    @if ($s->file_path)<a class="hz-link" href="{{ lessonMediaUrl($s->file_path) }}" target="_blank" rel="noopener"><x-panel.icon name="download" size="16" /> Archivo</a>@endif
+                    <button type="button" class="hz-btn hz-btn--sm {{ $s->status === 'submitted' ? '' : 'hz-btn--secondary' }}" wire:click="openGradingModal({{ $s->id }})">{{ $s->status === 'submitted' ? 'Calificar' : 'Editar' }}</button>
                 </div>
-                <div class="modal-body">
-                    <form>
-                        <div class="form-group mb-3">
-                            <label class="form-label">Calificación (0 - 100)</label>
-                            <input type="number" wire:model="gradeScore" class="form-control" min="0" max="100">
-                            @error('gradeScore') <span class="text-danger">{{ $message }}</span> @enderror
+            @empty
+                <div class="hz-empty">
+                    @if ($search !== '' || $filterStatus !== '')<h3>Ningún resultado</h3><p>Prueba con otro nombre o cambia el estado.</p>
+                    @else<h3>Aún no hay entregas</h3><p>Cuando tus alumnos respondan un test, verás aquí su resultado.</p>@endif
+                </div>
+            @endforelse
+        </div>
+        {{ $submissions->links() }}
+    </section>
+
+    @if ($grading)
+        <div class="hz-overlay" wire:key="grade-{{ $grading->id }}" wire:keydown.escape.window="closeGradingModal">
+            <div class="hz-dialog" role="dialog" aria-modal="true" aria-labelledby="grade-title">
+                <div class="hz-dialog__head">
+                    <h3 id="grade-title">{{ $grading->user?->profile?->full_name ?: 'Alumno' }}</h3>
+                    <button type="button" class="hz-iconbtn" wire:click="closeGradingModal" aria-label="Cerrar"><x-panel.icon name="x" /></button>
+                </div>
+                <form wire:submit="saveGrade">
+                    <div class="hz-dialog__body">
+                        <p class="hz-dash__none">{{ $grading->curriculum?->title }}{{ $grading->attempts ? ' · ' . $grading->attempts . ($grading->attempts === 1 ? ' intento' : ' intentos') : '' }}</p>
+                        @if ($grading->student_comment)<p class="st-feedback">{{ $grading->student_comment }}</p>@endif
+                        <div class="hz-fgrid">
+                            <div class="hz-field"><label for="grade-score">Calificación (0 a 100)</label><input id="grade-score" type="number" min="0" max="100" class="form-control" wire:model="gradeScore">@error('gradeScore')<span class="hz-error">{{ $message }}</span>@enderror</div>
+                            <div class="hz-field is-wide"><label for="grade-feedback">Comentario para el alumno (opcional)</label><textarea id="grade-feedback" class="form-control" rows="4" maxlength="1000" wire:model="gradeFeedback"></textarea>@error('gradeFeedback')<span class="hz-error">{{ $message }}</span>@enderror</div>
                         </div>
-                        <div class="form-group mb-3">
-                            <label class="form-label">Feedback / Comentario</label>
-                            <textarea wire:model="gradeFeedback" class="form-control" rows="4"></textarea>
-                            @error('gradeFeedback') <span class="text-danger">{{ $message }}</span> @enderror
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" wire:click="closeGradingModal()">Cancelar</button>
-                    <button type="button" class="am-btn" wire:click.prevent="saveGrade()">Guardar Calificación</button>
-                </div>
+                    </div>
+                    <div class="hz-dialog__foot">
+                        <button type="button" class="hz-btn hz-btn--secondary" wire:click="closeGradingModal">Cancelar</button>
+                        <button type="submit" class="hz-btn" wire:loading.attr="disabled" wire:target="saveGrade">Guardar</button>
+                    </div>
+                </form>
             </div>
         </div>
-    </div>
+    @endif
 </div>
-
-@push('scripts')
-<script>
-    window.addEventListener('open-grading-modal', event => {
-        var myModal = new bootstrap.Modal(document.getElementById('gradingModal'));
-        myModal.show();
-    });
-    window.addEventListener('close-grading-modal', event => {
-        var myModalEl = document.getElementById('gradingModal');
-        var modal = bootstrap.Modal.getInstance(myModalEl);
-        if (modal) {
-            modal.hide();
-        }
-    });
-</script>
-@endpush

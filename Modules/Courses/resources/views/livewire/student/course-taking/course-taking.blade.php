@@ -1,377 +1,88 @@
-@push('styles')
-<style>
-    /* Brand the lesson player to match the course-detail page (navy + gold),
-       instead of the theme's generic flat black/green. Same !important
-       requirement as course-detail.blade.php: modules/courses/css/main.css
-       defines its own rules for these classes and loads later in the head. */
-    /* Solid, not a gradient: the header bar (.cr-usercourse_header, set further
-       below) sits directly beside the sidebar at the same y-position, and a
-       gradient here created a visible seam where the two backgrounds met. */
-    .cr-sidebar,
-    .cr-sidebar_logo {
-        background: #14213d !important;
-    }
-    .cr-sidebar_goback {
-        margin-top: 20px !important;
-    }
-    .cr-sidebar_goback a,
-    .cr-sidebar_title span { color: #aab3c5 !important; }
-    .cr-sidebar_toggle a { background: rgba(255,255,255,0.08) !important; }
-    .cr-sidebar_toggle a:hover { background: rgba(254,211,4,0.15) !important; }
-    .cr-sidebar_accordion_title > a[aria-expanded="true"] {
-        background: rgba(254,211,4,0.12) !important;
-    }
-    .cr-sidebar_accordion_title > a[aria-expanded="true"] span,
-    .cr-sidebar_accordion_title > a[aria-expanded="true"] i,
-    .cr-sidebar_accordion_title > a[aria-expanded="true"] i::before {
-        color: #fed304 !important;
-    }
-    .cr-usercourse_header { background: #14213d !important; }
-    .cr-usercourse_header_progress_bar_inner { background: #fed304 !important; }
-    .cr-usercourse_header_actions .cr-btn {
-        background: #14213d !important;
-        color: #fff !important;
-    }
-    .cr-usercourse_header_actions .cr-btn:hover { background: #0f3460 !important; }
-    .cr-next-curriculum_btn { background: #fed304 !important; color: #14213d !important; }
-    .cr-next-curriculum_btn i::before { color: #14213d !important; }
-
-    /* The "no thumbnail" fallback is a tiny 44x45 icon -- stretched to fill
-       this wrapper like a real thumbnail it just blows up into a blank-
-       looking blur (this is what showed as a big empty white area). */
-    .cr-image-wrapper { background: #14213d !important; }
-    .cr-image-wrapper img.cr-background-image--placeholder {
-        width: 64px !important;
-        height: 64px !important;
-        object-fit: none !important;
-        display: block !important;
-        margin: 0 auto !important;
-        opacity: 0.6;
-    }
-
-    /* The "Resumen" tab embeds the same banner/stats markup as the course
-       detail page -- reuse the exact same overrides so it matches. */
-    .cr-coursecontent_tabs_content .cr-course-details-banner {
-        background: linear-gradient(135deg, #14213d, #1a2b52, #0f3460) !important;
-        border-radius: 20px !important;
-    }
-    .cr-coursecontent_tabs_content .cr-course-details-banner * { color: #fff !important; }
-    .cr-coursecontent_tabs_content .cr-course-stats { background: rgba(255,255,255,0.06) !important; border: 1px solid rgba(255,255,255,0.12) !important; }
-    .cr-coursecontent_tabs_content .cr-stat-icon-wrapper {
-        background: rgba(254,211,4,0.15) !important;
-        border: 1px solid rgba(254,211,4,0.35) !important;
-    }
-    .cr-coursecontent_tabs_content .cr-stat-icon-wrapper i,
-    .cr-coursecontent_tabs_content .cr-stat-icon-wrapper i::before { color: #fed304 !important; }
-    .cr-coursecontent_tabs_content .cr-stat-label { color: #aab3c5 !important; }
-
-    /* main.css sets height:680px on this wrapper — sized for a video player.
-       Article and other non-video lesson types have tiny content, leaving ~650px
-       of dead white space. Set to auto; video players size themselves internally. */
-    .cr-coursedetails_body_video {
-        height: auto !important;
-        min-height: 0 !important;
-        padding: 0 !important;
-        background: #fff !important;
-    }
-    .cr-coursedetails_body_video:has(.cr-coursetasking-video),
-    .cr-coursedetails_body_video:has(.cr-scorm-player),
-    .cr-coursedetails_body_video:has(iframe),
-    .cr-coursedetails_body_video:has(.cr-image-wrapper) {
-        background: #0d1a2e !important;
-    }
-    .cr-coursedetails_body_video:has(.cr-coursedetails_article) {
-        background: #f9f9fb !important;
-        padding: 32px 48px !important;
-    }
-    /* Video player: fill the container, no extra black bars */
-    .cr-coursetasking-video {
-        position: relative;
-        width: 100% !important;
-        background: #0d1a2e !important;
-    }
-    .cr-coursetasking-video .video-js {
-        width: 100% !important;
-        max-height: 72vh !important;
-        aspect-ratio: 16/9 !important;
-        height: auto !important;
-        display: block !important;
-        background: #0d1a2e !important;
-    }
-    /* Remove the harsh black from Video.js default skin */
-    .vjs-default-skin .vjs-big-play-button {
-        border-color: rgba(254,211,4,.7) !important;
-        background: rgba(20,33,61,.7) !important;
-    }
-    .vjs-default-skin:hover .vjs-big-play-button { background: rgba(254,211,4,.2) !important; }
-    .vjs-default-skin .vjs-progress-holder .vjs-play-progress,
-    .vjs-default-skin .vjs-progress-holder .vjs-load-progress div { background: #fed304 !important; }
-    .vjs-default-skin .vjs-play-progress:before { color: #fed304 !important; }
-    /* main.css also fixes .cr-coursedetails_article at 579px (scrollable box
-       designed for long articles), and adds padding:50px 70px on the wrapper.
-       Both create a large blank area when the article is short. */
-    .cr-coursedetails_article {
-        height: auto !important;
-        min-height: 0 !important;
-        overflow: visible !important;
-    }
-    .cr-coursedetails_article_actions {
-        display: flex !important;
-    }
-
-    /* ── SCORM Player ──────────────────────────────────────────────── */
-    .cr-scorm-player {
-        display: flex; flex-direction: column;
-        width: 100%; border-radius: 14px; overflow: hidden;
-        border: 1.5px solid #e4e9f0;
-        box-shadow: 0 4px 24px rgba(20,33,61,.08);
-        background: #fff;
-    }
-    /* fullscreen mode */
-    .cr-scorm-player:fullscreen { border-radius: 0; border: none; }
-
-    /* Header */
-    .cr-scorm-header {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 10px 16px;
-        background: linear-gradient(135deg, #14213d 0%, #1a2b52 100%);
-        flex-shrink: 0;
-    }
-    .cr-scorm-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .cr-scorm-badge {
-        display: inline-flex; align-items: center; gap: 5px;
-        padding: 3px 10px; border-radius: 20px;
-        background: rgba(254,211,4,.15); border: 1px solid rgba(254,211,4,.35);
-        font-size: .68rem; font-weight: 800; letter-spacing: .08em;
-        color: #fed304; text-transform: uppercase; flex-shrink: 0;
-    }
-    .cr-scorm-badge i { font-size: 12px; }
-    .cr-scorm-title {
-        font-size: .82rem; font-weight: 600; color: #e2e8f0;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .cr-scorm-header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .cr-scorm-action-btn {
-        display: flex; align-items: center; justify-content: center;
-        width: 32px; height: 32px; border-radius: 8px;
-        background: rgba(255,255,255,.1); border: none; cursor: pointer;
-        color: #aab3c5; transition: background .2s, color .2s;
-    }
-    .cr-scorm-action-btn:hover { background: rgba(254,211,4,.2); color: #fed304; }
-
-    /* Frame wrapper */
-    .cr-scorm-frame-wrap {
-        position: relative; width: 100%;
-        height: 75vh; min-height: 560px;
-        background: #f8f9fc;
-    }
-    /* Fullscreen: player becomes 100vh column, frame fills everything after header */
-    .cr-scorm-player:-webkit-full-screen { display: flex; flex-direction: column; width: 100vw; height: 100vh; border-radius: 0; border: none; }
-    .cr-scorm-player:-moz-full-screen    { display: flex; flex-direction: column; width: 100vw; height: 100vh; border-radius: 0; border: none; }
-    .cr-scorm-player:fullscreen          { display: flex; flex-direction: column; width: 100vw; height: 100vh; border-radius: 0; border: none; }
-    .cr-scorm-player:-webkit-full-screen .cr-scorm-frame-wrap,
-    .cr-scorm-player:-moz-full-screen    .cr-scorm-frame-wrap,
-    .cr-scorm-player:fullscreen          .cr-scorm-frame-wrap { height: 0; flex: 1 1 auto; min-height: 0; }
-
-    /* Loading state */
-    .cr-scorm-spinner {
-        position: absolute; inset: 0; z-index: 10;
-        display: flex; flex-direction: column;
-        align-items: center; justify-content: center; gap: 14px;
-        background: #f8f9fc;
-    }
-    .cr-scorm-spinner span {
-        font-size: .8rem; color: #64748b; font-weight: 500;
-    }
-    .cr-scorm-spinner-ring {
-        width: 44px; height: 44px; border-radius: 50%;
-        border: 3px solid #e4e9f0;
-        border-top-color: #14213d;
-        animation: scorm-spin .7s linear infinite;
-    }
-    @keyframes scorm-spin { to { transform: rotate(360deg); } }
-
-    /* Footer */
-    .cr-scorm-footer {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 12px 20px;
-        background: #f8f9fc; border-top: 1.5px solid #e4e9f0;
-        flex-shrink: 0; flex-wrap: wrap; gap: 10px;
-    }
-    .cr-scorm-hint {
-        display: flex; align-items: center; gap: 6px;
-        font-size: .75rem; color: #94a3b8; font-weight: 500;
-    }
-    .cr-scorm-hint i { font-size: 14px; color: #22c55e; }
-    .cr-scorm-next-btn {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 9px 20px; border-radius: 8px;
-        background: linear-gradient(135deg, #14213d 0%, #1a2b52 100%);
-        color: #fff; font-size: .82rem; font-weight: 700;
-        text-decoration: none; transition: opacity .2s, box-shadow .2s;
-        box-shadow: 0 4px 14px rgba(20,33,61,.22);
-    }
-    .cr-scorm-next-btn:hover { opacity: .9; color: #fed304; box-shadow: 0 6px 20px rgba(20,33,61,.3); }
-    .cr-scorm-next-btn svg { flex-shrink: 0; }
-</style>
-@endpush
 <div class="cr-coursesdetails">
-    <div class="cr-sidebar" >
-        <div class="cr-sidebar_logo">
-            <strong class="cr-logo">
-                <a href="{{url('/')}}">
-                    <figure>
-                        <img src="{{ $logo }}" alt="app logo">
-                    </figure>
-                </a>
-            </strong>
-            <div class="cr-sidebar_toggle">
-                <a href="javascript:void(0);">
-                    <i class="am-icon-dashbard"></i>
-                </a>
-            </div>
-        </div>
-        @if(!empty($backRoute))
-            <div class="cr-sidebar_goback">
-                <a href="{{ $backRoute }}">
-                    <i class="am-icon-chevron-left"></i>
-                    {{ __('courses::courses.back_to_course') }}
-                </a>
-            </div>
+    <aside class="au-side" id="au-outline" aria-label="Contenido del curso">
+        <a class="au-side__brand" href="{{ url('/') }}"><img src="{{ $logo }}" alt="Horizontia"></a>
+        @if (!empty($backRoute))
+            <a class="au-side__back" href="{{ $backRoute }}"><x-panel.icon name="chevron-left" /> {{ __('courses::courses.back_to_course') }}</a>
         @endif
-        <div class="cr-sidebar_title">
-            <span>{{ __('courses::courses.course_outline') }}</span>
-            <h1>{{ $course->title }}</h1>
-        </div>
-        <div class="cr-sidebar_contentwrap"> 
-            <div id="cr-sidebar_accordion" class="cr-sidebar_accordion">
-                @php 
-                    $counter = 1;
-                @endphp
-                @foreach ($course->sections as $key => $section)
-                    <div class="cr-sidebar_accordion_item accordion-item">
-                        <div class="cr-sidebar_accordion_title" id="cr-heading{{ $key }}">
-                            <a 
-                                href="javascript:void(0);" 
-                                data-bs-toggle="collapse" 
-                                data-bs-target="#cr-collapse{{ $key }}" 
-                                aria-expanded="{{ !empty($activeCurriculum['section_id']) && $activeCurriculum['section_id'] == $section->id ? 'true' : 'false' }}" 
-                                aria-controls="cr-collapse{{ $key }}"
-                                @class([
-                                    'collapsed' => !empty($activeCurriculum['section_id']) && $activeCurriculum['section_id'] != $section->id
-                                ])
-                                >
-                                <em>{{ $key + 1 }}.</em>
-                                <span><span>{{ $section->title }}</span>
-                                    <em> 
-                                        {{ $section->curriculums->where('watchtime', '>=', 'content_length')->count() }} /
-                                        {{ $section->curriculums->count() }} | 
-                                        {{ getCourseDuration($section->curriculums->sum('content_length')) }}
-                                    </em>
-                                </span>
-                                <i class="am-icon-chevron-right"></i>
-                            </a>
-                        </div>
-                        @if($section->curriculums->count() > 0)
-                            <div @class([
-                                'cr-sidebar_accordion_content', 
-                                'accordion-collapse', 
-                                'collapse',
-                                'show' => !empty($activeCurriculum['section_id']) && $activeCurriculum['section_id'] == $section->id
-                            ]) id="cr-collapse{{ $key }}" aria-labelledby="cr-heading{{ $key }}" data-bs-parent="#cr-sidebar_accordion">
-                                @foreach ($section->curriculums as $curriculum)
-                                    <div class="cr-sidebar_accordion_content_item">
-                                        <a 
-                                            href="javascript:void(0);" 
-                                            id="cr-curriculum-{{ $counter }}"
-                                            @class(['cr-active' => !empty($activeCurriculum['id']) && $activeCurriculum['id'] == $curriculum['id']])
-                                            @if(!empty($activeCurriculum['id']) && $activeCurriculum['id'] != $curriculum['id'])
-                                            wire:click.prevent="setActiveCurriculum({{ $curriculum }})"
-                                            @endif
-                                            >
-                                            <span>
-                                                <span>{{ $curriculum->title }}</span>
-                                                <em>{{ getCourseDuration($curriculum->content_length) }}</em>
-                                            </span>
-                                            <i>
-                                                @if($curriculum->type == 'article')
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M9.75 0.937655C9.67007 0.9375 9.5852 0.9375 9.49477 0.9375H7.2375C5.55734 0.9375 4.71726 0.9375 4.07553 1.26448C3.51104 1.5521 3.0521 2.01104 2.76448 2.57553C2.4375 3.21726 2.4375 4.05734 2.4375 5.7375V12.2625C2.4375 13.9427 2.4375 14.7827 2.76448 15.4245C3.0521 15.989 3.51104 16.4479 4.07553 16.7355C4.71726 17.0625 5.55734 17.0625 7.2375 17.0625H10.7625C12.4427 17.0625 13.2827 17.0625 13.9245 16.7355C14.489 16.4479 14.9479 15.989 15.2355 15.4245C15.5625 14.7827 15.5625 13.9427 15.5625 12.2625V7.00523C15.5625 6.9148 15.5625 6.82994 15.5623 6.75001H13.7H13.6696C13.1354 6.75002 12.6896 6.75003 12.3253 6.72027C11.9454 6.68923 11.5888 6.62212 11.2515 6.45028C10.7341 6.18663 10.3134 5.76593 10.0497 5.24848C9.87789 4.91122 9.81078 4.55456 9.77974 4.17468C9.74998 3.81045 9.74999 3.3646 9.75 2.83046V2.83044L9.75 2.80001V0.937655ZM15.3875 5.25001C15.318 5.05562 15.2286 4.86865 15.1204 4.69215C14.9349 4.3894 14.6755 4.12997 14.1566 3.61112L12.8889 2.34339L12.8889 2.34338C12.37 1.82453 12.1106 1.5651 11.8078 1.37958C11.6314 1.27142 11.4444 1.18197 11.25 1.1125V2.80001C11.25 3.37244 11.2506 3.75665 11.2748 4.05253C11.2982 4.33966 11.3401 4.47694 11.3862 4.5675C11.5061 4.8027 11.6973 4.99393 11.9325 5.11377C12.0231 5.15991 12.1604 5.20179 12.4475 5.22525C12.7434 5.24943 13.1276 5.25001 13.7 5.25001H15.3875ZM6.75 8.25001C6.33579 8.25001 6 8.5858 6 9.00001C6 9.41422 6.33579 9.75001 6.75 9.75001H11.25C11.6642 9.75001 12 9.41422 12 9.00001C12 8.5858 11.6642 8.25001 11.25 8.25001H6.75ZM6.75 11.25C6.33579 11.25 6 11.5858 6 12C6 12.4142 6.33579 12.75 6.75 12.75H9.75C10.1642 12.75 10.5 12.4142 10.5 12C10.5 11.5858 10.1642 11.25 9.75 11.25H6.75Z" fill="#585858"/>
-                                                    </svg>
-                                                @else
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M0.9375 9C0.9375 4.5472 4.5472 0.9375 9 0.9375C13.4528 0.9375 17.0625 4.5472 17.0625 9C17.0625 13.4528 13.4528 17.0625 9 17.0625C4.5472 17.0625 0.9375 13.4528 0.9375 9ZM10.4114 7.304C11.3112 7.8664 11.7612 8.1476 11.9154 8.50762C12.0502 8.82204 12.0502 9.17796 11.9154 9.49238C11.7612 9.8524 11.3112 10.1336 10.4114 10.696L10.185 10.8375C9.18628 11.4617 8.68692 11.7738 8.27483 11.7407C7.91563 11.7118 7.58636 11.5293 7.3715 11.24C7.125 10.9081 7.125 10.3192 7.125 9.1415V8.8585C7.125 7.68076 7.125 7.09189 7.3715 6.76C7.58636 6.4707 7.91563 6.28821 8.27483 6.25933C8.68692 6.2262 9.18628 6.5383 10.185 7.1625L10.4114 7.304Z" fill="#585858"/>
-                                                    </svg>
-                                                @endif
-                                            </i>
-                                        </a>
-                                    </div>
-                                    @php 
-                                        $counter++;
-                                    @endphp
-                                @endforeach
-                            </div>
-                        @endif
+        <h1 class="au-side__title">{{ $course->title }}</h1>
+        <div class="au-side__scroll" id="cr-sidebar_accordion">
+            @foreach ($course->sections as $key => $section)
+                @php $open = ($activeCurriculum['section_id'] ?? null) == $section->id; @endphp
+                <section class="au-sec">
+                    <button type="button" @class(['au-sec__head', 'collapsed' => !$open]) data-bs-toggle="collapse" data-bs-target="#cr-collapse{{ $key }}" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="cr-collapse{{ $key }}">
+                        <span><strong>{{ $key + 1 }}. {{ $section->title }}</strong>
+                            <small>{{ $role == 'student' ? $section->curriculums->whereIn('id', $doneLessons)->count() . ' de ' . $section->curriculums->count() : trans_choice('{1}1 lección|[2,*]:count lecciones', $section->curriculums->count()) }}@if ($length = getCourseDuration($section->curriculums->sum('content_length'))) · {{ $length }}@endif</small></span>
+                        <x-panel.icon name="chevron-down" />
+                    </button>
+                    <div @class(['collapse', 'show' => $open]) id="cr-collapse{{ $key }}" data-bs-parent="#cr-sidebar_accordion">
+                        <ul class="au-lessons">
+                            @foreach ($section->curriculums as $curriculum)
+                                @php $isActive = ($activeCurriculum['id'] ?? null) == $curriculum->id; $isDone = in_array($curriculum->id, $doneLessons); @endphp
+                                <li class="cr-sidebar_accordion_content_item">
+                                    {{-- Only the id travels: the lesson body (test answers, private links) is loaded and filtered on the server. --}}
+                                    <a href="{{ route('courses.course-taking', ['slug' => $course->slug, 'leccion' => $curriculum->id]) }}" @class(['cr-active' => $isActive, 'is-done' => $isDone]) @if ($isActive) aria-current="true" @endif wire:click.prevent="setActiveCurriculum({{ $curriculum->id }})">
+                                        <i class="au-lessons__mark" aria-hidden="true"><x-panel.icon :name="$isDone ? 'check' : ($lessonIcons[$curriculum->type] ?? 'play')" /></i>
+                                        <span>{{ $curriculum->title }}@if ($isDone)<span class="visually-hidden"> (completada)</span>@endif
+                                            @if ($length = getCourseDuration($curriculum->content_length))<small>{{ $length }}</small>@endif</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
-                @endforeach
-            </div>
+                </section>
+            @endforeach
         </div>
-    </div>
+    </aside>
+    <div class="au-scrim" data-aula-scrim></div>
     <div class="cr-coursedetails_content">
-        @if($myDate)
-            <link rel="stylesheet" href="{{ asset('css/onsite.css') }}">
-            <section class="ht-aula-date" data-testid="aula-date">
-                <h3>Tu fecha presencial @if($myDate->isCancelled())<small>(cancelada)</small>@endif</h3>
-                <dl>
-                    <dt>Cuándo</dt><dd>{{ $myDate->whenLabel() }}@if($myDate->schedule_note) · {{ $myDate->schedule_note }}@endif</dd>
-                    <dt>Dónde</dt><dd>{{ $myDate->fullAddress() }}</dd>
-                    @if($myDate->venue_notes)<dt>Indicaciones</dt><dd>{{ $myDate->venue_notes }}</dd>@endif
-                </dl>
-                @unless($myDate->isCancelled())
-                    <a href="{{ $myDate->mapUrl() }}" target="_blank" rel="noopener">Cómo llegar</a> ·
-                    <a href="{{ route('courses.onsite.ics', $myDate->id) }}">Añadir al calendario</a>
-                @else
-                    <p>Escríbenos para elegir otra fecha o tramitar tu reembolso.</p>
-                @endunless
-            </section>
-        @endif
-        <div wire:ignore class="cr-usercourse_header">
+        <header wire:ignore class="hz-topbar au-top">
+            <button type="button" class="hz-iconbtn" data-aula-outline aria-controls="au-outline" aria-expanded="true" aria-label="Mostrar u ocultar el contenido del curso"><x-panel.icon name="menu" /></button>
             @role('student')
-                <div x-data="{ progress: @js(floor($progress)), certUrl: @js($certificateUrl) }" x-on:certificate-ready.window="certUrl = $event.detail.url"
-                x-on:updated-progress.window="
-                progress = $event.detail.progress; 
-                if( $event.detail.resultAssigned){
-                    let modal = new bootstrap.Modal(document.getElementById('course_completed_popup'));
-                   modal.show();
-                }
-                " class="cr-usercourse_header_progress">
-                    <span>{{ __('courses::courses.course_progress') }}<em x-text="progress+'%'"></em></span>
-                    <div class="cr-usercourse_header_progress_bar">
-                        <div class="cr-usercourse_header_progress_bar_inner" :style="'width: '+progress+'%'"> </div>
-                    </div>
-                    <a x-show="certUrl" x-cloak :href="certUrl" target="_blank" rel="noopener" class="cr-btn" data-testid="cert-link" style="margin-left:12px">🎓 Ver mi certificado</a>
+                <div class="au-progress" x-data="{ progress: @js((int) floor($progress)), certUrl: @js($certificateUrl) }" x-on:certificate-ready.window="certUrl = $event.detail.url"
+                    x-on:updated-progress.window="
+                        progress = Math.floor($event.detail.progress);
+                        if ($event.detail.resultAssigned) { new bootstrap.Modal(document.getElementById('course_completed_popup')).show(); }
+                    ">
+                    <span class="au-progress__label">{{ __('courses::courses.course_progress') }}</span>
+                    <span class="st-bar" role="progressbar" aria-label="{{ __('courses::courses.course_progress') }}" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress"><i :style="'width: ' + progress + '%'"></i></span>
+                    <strong x-text="progress + '%'"></strong>
+                    <a x-show="certUrl" x-cloak :href="certUrl" target="_blank" rel="noopener" class="hz-btn hz-btn--sm" data-testid="cert-link"><x-panel.icon name="award" /> <span>Ver mi certificado</span></a>
                 </div>
             @endrole
-            <div class="cr-usercourse_header_actions">
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#cr-sharemodal" class="cr-btn">
-                    {{ __('courses::courses.share') }}
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                        <g opacity="0.6" clip-path="url(#clip0_13156_65705)">
-                            <path d="M8.25 9.75L8.53457 10.4899C9.5894 13.2326 10.1168 14.6039 10.825 14.9489C11.4376 15.2472 12.1598 15.2132 12.7416 14.8586C13.4143 14.4486 13.8104 13.0338 14.6028 10.2041L15.716 6.22824C16.2177 4.43672 16.4685 3.54096 16.2357 2.92628C16.0327 2.39035 15.6096 1.96724 15.0737 1.76427C14.459 1.53147 13.5633 1.78228 11.7717 2.28391L7.79584 3.39716C4.96617 4.18947 3.55133 4.58563 3.14136 5.25828C2.78678 5.84005 2.75275 6.56231 3.05106 7.17484C3.39597 7.88306 4.76729 8.41049 7.50992 9.46536L8.25 9.75ZM8.25 9.75L10.125 7.875" stroke="#8E8E8E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        </g>
-                        <defs>
-                            <clipPath id="clip0_13156_65705">
-                            <rect width="18" height="18" fill="white"/>
-                            </clipPath>
-                        </defs>
-                    </svg>
-                </a>
-                <div class="cr-usercourse_header_actions_dropdown">
-                    <x-frontend.user-menu :showCart="false" :showMessage="false" />
-                </div>
+            <div class="hz-topbar__actions">
+                <button type="button" class="hz-btn hz-btn--secondary hz-btn--sm au-share" data-bs-toggle="modal" data-bs-target="#cr-sharemodal"><x-panel.icon name="external" /> <span>{{ __('courses::courses.share') }}</span></button>
+                <x-panel.topbar-actions :compact="true" />
             </div>
-        </div>
+        </header>
         <div class="cr-coursedetails_body">
+            @if($myDate)
+                <link rel="stylesheet" href="{{ asset('css/onsite.css') }}">
+                <section class="ht-aula-date" data-testid="aula-date">
+                    <h3>Tu fecha presencial @if($myDate->isCancelled())<small>(cancelada)</small>@endif</h3>
+                    <dl>
+                        <dt>Cuándo</dt><dd>{{ $myDate->whenLabel() }}@if($myDate->schedule_note) · {{ $myDate->schedule_note }}@endif</dd>
+                        <dt>Dónde</dt><dd>{{ $myDate->fullAddress() }}</dd>
+                        @if($myDate->venue_notes)<dt>Indicaciones</dt><dd>{{ $myDate->venue_notes }}</dd>@endif
+                    </dl>
+                    @unless($myDate->isCancelled())
+                        <a href="{{ $myDate->mapUrl() }}" target="_blank" rel="noopener">Cómo llegar</a> ·
+                        <a href="{{ route('courses.onsite.ics', $myDate->id) }}">Añadir al calendario</a>
+                    @else
+                        <p>Escríbenos para elegir otra fecha o tramitar tu reembolso.</p>
+                    @endunless
+                </section>
+            @endif
+            @if ($lesson)
+                <header class="au-lesson" data-testid="lesson-head">
+                    <p>{{ $lesson->section }} · Lección {{ $lesson->number }} de {{ $lesson->total }}</p>
+                    @unless (in_array($activeCurriculum['type'], ['assignment', 'live'], true))<h2>{{ $activeCurriculum['title'] }}</h2>@endunless
+                    @if ($lesson->done)
+                        <x-panel.badge tone="success">Completada</x-panel.badge>
+                    @elseif ($lesson->due)
+                        <x-panel.badge :tone="$lesson->due->isPast() ? 'danger' : 'info'">{{ $lesson->due->isPast() ? 'Venció' : 'Entrega' }}: {{ \Modules\Courses\Services\StudyPlanner::dayLabel($lesson->due) }}</x-panel.badge>
+                    @endif
+                </header>
+            @endif
             <div class="cr-coursedetails_body_video">
                 @if(!empty($activeCurriculum))
                     @php 
@@ -427,28 +138,24 @@
                             >
                                 <source src="{{ $activeCurriculum['media_path'] }}" type="video/mp4">
                             </video>
-                            <strong class="am-logo">
-                                @if(!empty(setting('_general.watermark_logo')))
-                                    <img src="{{ url(mediaUrl(setting('_general.watermark_logo')[0]['path'])) }}" alt="watermark-logo">
-                                @else
-                                    <img src="{{ asset('modules/courses/images/green-logo.png') }}" alt="watermark-logo">
-                                @endif
-                            </strong>
-                            <div class="cr-video-info" style="background: rgba(0,0,0,0.6); padding: 8px 16px 8px 8px; border-radius: 50px; backdrop-filter: blur(4px);">
-                                <figure style="margin: 0;">
+                            @if(!empty(setting('_general.watermark_logo')))
+                                <strong class="am-logo"><img src="{{ url(mediaUrl(setting('_general.watermark_logo')[0]['path'])) }}" alt=""></strong>
+                            @endif
+                            <div class="cr-video-info">
+                                <figure>
                                     @if (!empty($course?->instructor?->profile?->image) && mediaExists($course?->instructor?->profile?->image))
-                                        <img src="{{ resizedImage($course?->instructor?->profile?->image,50,50) }}" alt="{{ $course?->instructor?->profile?->image }}" style="border-radius: 50%;" />
+                                        <img src="{{ resizedImage($course?->instructor?->profile?->image,50,50) }}" alt="{{ $course?->instructor?->profile?->image }}" />
                                     @else
-                                        <img src="{{ setting('_general.default_avatar_for_user') ? url(mediaUrl(setting('_general.default_avatar_for_user')[0]['path'])) : resizedImage('placeholder.png', 50, 50) }}" alt="{{ $course?->instructor?->profile?->image }}" style="border-radius: 50%;" />
+                                        <img src="{{ setting('_general.default_avatar_for_user') ? url(mediaUrl(setting('_general.default_avatar_for_user')[0]['path'])) : resizedImage('placeholder.png', 50, 50) }}" alt="{{ $course?->instructor?->profile?->image }}" />
                                     @endif
                                 </figure>
                                 @if(!empty($course?->instructor?->profile?->full_name) || !empty($course?->instructor?->profile?->tagline))
-                                <h6 style="margin: 0; margin-left: 10px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">
+                                <h6>
                                     @if(!empty($course?->instructor?->profile?->full_name))
                                         {{$course?->instructor?->profile?->full_name}}
                                     @endif
                                     @if(!empty($course?->instructor?->profile?->tagline))
-                                        <span style="display: block; font-size: 0.75rem; color: rgba(255,255,255,0.8); margin-top: 2px;">{{$course?->instructor?->profile?->tagline}}</span>
+                                        <span>{{$course?->instructor?->profile?->tagline}}</span>
                                     @endif
                                 </h6>
                                 @endif
@@ -718,7 +425,7 @@
                             <button class="nav-link" @click="activeTab = 'cr-overview'" id="cr-overview-tab" data-bs-toggle="tab" data-bs-target="#cr-overview" type="button" role="tab" aria-controls="cr-overview" aria-selected="true">{{ __('courses::courses.overview') }}</button>
                         </li>
                         <li class="nav-item cr-coursecontent_tab" :class="{ 'active': activeTab === 'cr-faq' }" role="cr-coursecontent_tab">
-                            <button class="nav-link" @click="activeTab = 'cr-faq'" id="cr-faq-tab" data-bs-toggle="tab" data-bs-target="#cr-faq" type="button" role="tab" aria-controls="cr-faq" aria-selected="false">{{ __('courses::courses.prerequisites_and_faqs') }}</button>
+                            <button class="nav-link" @click="activeTab = 'cr-faq'" id="cr-faq-tab" data-bs-toggle="tab" data-bs-target="#cr-faq" type="button" role="tab" aria-controls="cr-faq" aria-selected="false">Preguntas frecuentes</button>
                         </li>
                         @if(\Nwidart\Modules\Facades\Module::has('forumwise') && \Nwidart\Modules\Facades\Module::isEnabled('forumwise') && !empty($course->discussion_forum))
                             <li class="nav-item cr-coursecontent_tab" :class="{ 'active': activeTab === 'cr-discussion' }" role="cr-coursecontent_tab">
@@ -726,7 +433,7 @@
                             </li>
                         @endif
                         <li class="nav-item cr-coursecontent_tab" :class="{ 'active': activeTab === 'cr-noticeboard' }" role="cr-coursecontent_tab">
-                            <button class="nav-link" @click="activeTab = 'cr-noticeboard'" id="cr-noticeboard-tab" data-bs-toggle="tab" data-bs-target="#cr-noticeboard" type="button" role="tab" aria-controls="cr-noticeboard" aria-selected="false">{{ __('courses::courses.noticeboard') }}</button>
+                            <button class="nav-link" @click="activeTab = 'cr-noticeboard'" id="cr-noticeboard-tab" data-bs-toggle="tab" data-bs-target="#cr-noticeboard" type="button" role="tab" aria-controls="cr-noticeboard" aria-selected="false">Avisos</button>
                         </li>
                         @if (\App\Services\CommunityService::enabled())
                         <li class="nav-item cr-coursecontent_tab" :class="{ 'active': activeTab === 'cr-community' }" role="cr-coursecontent_tab">
@@ -740,7 +447,7 @@
                         @endrole
                         @if(isset($course->liveStreams) && $course->liveStreams->count() > 0)
                         <li class="nav-item cr-coursecontent_tab" :class="{ 'active': activeTab === 'cr-livestreams' }" role="cr-coursecontent_tab">
-                            <button class="nav-link" @click="activeTab = 'cr-livestreams'" id="cr-livestreams-tab" data-bs-toggle="tab" data-bs-target="#cr-livestreams" type="button" role="tab" aria-controls="cr-livestreams" aria-selected="false">Próximos En Vivo</button>
+                            <button class="nav-link" @click="activeTab = 'cr-livestreams'" id="cr-livestreams-tab" data-bs-toggle="tab" data-bs-target="#cr-livestreams" type="button" role="tab" aria-controls="cr-livestreams" aria-selected="false">En vivo</button>
                         </li>
                         @endif
                     </ul>
@@ -809,13 +516,7 @@
                                     </div>
                                 @endif
                             @else
-                                <div class="cr-norecord">
-                                    <div class="cr-norecord_content">
-                                        <figure><img src="{{ asset('modules/courses/images/cr-no-record.png') }}" alt="no record"></figure>
-                                        <h5>{{ __('courses::courses.no_record_found') }}</h5>
-                                        <span>{{ __('courses::courses.no_faqs_available') }}</span>
-                                    </div>
-                                </div>
+                                <div class="hz-empty"><p>{{ __('courses::courses.no_faqs_available') }}</p></div>
                             @endif
                         </div>
                         @if(\Nwidart\Modules\Facades\Module::has('forumwise') && \Nwidart\Modules\Facades\Module::isEnabled('forumwise') && !empty($course->discussion_forum))
@@ -855,46 +556,27 @@
                                         </div>
                                     @endforeach
                                 @else
-                                    <div class="cr-norecord">
-                                        <div class="cr-norecord_content">
-                                            <figure><img src="{{ asset('modules/courses/images/cr-no-record.png') }}" alt="no record"></figure>
-                                            <h5>{{ __('courses::courses.no_record_found') }}</h5>
-                                            <span>{{ __('courses::courses.no_notices_posted') }}</span>
-                                        </div>
-                                    </div>
+                                    <div class="hz-empty"><p>{{ __('courses::courses.no_notices_posted') }}</p></div>
                                 @endif
                             </div>
                         </div>
                         @if(isset($course->liveStreams) && $course->liveStreams->count() > 0)
                             <div wire:ignore.self class="tab-pane fade" x-bind:class="{ 'show active': activeTab === 'cr-livestreams' }" id="cr-livestreams" role="tabpanel" aria-labelledby="cr-livestreams-tab">
                                 <div class="cr-overview-course">
-                                    <h3>Sesiones "En Vivo" Programadas</h3>
-                                    <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 my-4">
-                                        <ul class="space-y-3">
-                                            @foreach($course->liveStreams as $liveStream)
-                                                <li class="flex items-start justify-between">
-                                                    <div>
-                                                        <h4 class="font-semibold text-lg text-gray-800 dark:text-gray-200">{{ $liveStream->title }}</h4>
-                                                        <p class="text-sm text-gray-600 dark:text-gray-400">
-                                                            <i class="am-icon-time mr-1"></i> {{ $liveStream->date_time->format('d M, Y h:i A') }}
-                                                            @if($liveStream->duration_minutes)
-                                                                <span class="ml-2">({{ $liveStream->duration_minutes }} min)</span>
-                                                            @endif
-                                                        </p>
-                                                        @if($liveStream->description)
-                                                            <p class="mt-1 text-gray-700 dark:text-gray-300">{{ $liveStream->description }}</p>
-                                                        @endif
-                                                    </div>
-                                                    @if(in_array(\Modules\Courses\Services\LiveSessionService::phase($liveStream), ['soon', 'live'], true) && $liveStream->meeting_link)
-                                                        <a href="{{ $liveStream->meeting_link }}" target="_blank" rel="noopener noreferrer" class="am-btn am-btn-sm bg-blue-600 !text-white hover:bg-blue-700 rounded px-4 py-2 text-sm transition-colors">
-                                                            Unirse a la llamada
-                                                        </a>
-                                                    @else
-                                                        <span class="text-xs text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">{{ __('El enlace se habilita 15 minutos antes') }}</span>
-                                                    @endif
-                                                </li>
-                                            @endforeach
-                                        </ul>
+                                    <h3>Próximas sesiones en vivo</h3>
+                                    <div class="st-list">
+                                        @foreach ($course->liveStreams as $liveStream)
+                                            <div class="st-item">
+                                                @include('courses::partials.date-tile', ['at' => $liveStream->date_time])
+                                                <span class="st-item__text"><strong>{{ $liveStream->title }}</strong><small>{{ \Modules\Courses\Services\StudyPlanner::dayLabel($liveStream->date_time) }}, {{ $liveStream->date_time->format('H:i') }}@if ($liveStream->duration_minutes) · {{ $liveStream->duration_minutes }} min @endif</small>
+                                                    @if ($liveStream->description)<small>{{ $liveStream->description }}</small>@endif</span>
+                                                @if (in_array(\Modules\Courses\Services\LiveSessionService::phase($liveStream), ['soon', 'live'], true) && $liveStream->meeting_link)
+                                                    <a href="{{ $liveStream->meeting_link }}" target="_blank" rel="noopener noreferrer" class="hz-btn hz-btn--sm">Unirme</a>
+                                                @else
+                                                    <small class="au-muted">El enlace se habilita 15 minutos antes</small>
+                                                @endif
+                                            </div>
+                                        @endforeach
                                     </div>
                                 </div>
                             </div>
@@ -991,7 +673,7 @@
                                     @else
                                         <div class="cr-course-includes cr-course-rating-wrap">
                                             <div>
-                                                <h5>{{ __('courses::courses.your_ratings') }}</h5>
+                                                <h2>Tu opinión del curso</h2>
                                             </div>
                                             <div x-data="{ rating: {{ $studentRating->rating }} }" class="cr-rating-container">
                                                 <span x-bind:class="'cr-stars' + (rating ? ' cr-' + rating + 'star' : '')"
@@ -1236,6 +918,10 @@
         'public/css/flags.css',
     ])
 @endpush
+@push('styles-last')
+    <x-panel-styles />
+    <link rel="stylesheet" href="{{ asset('css/player.css') }}?v={{ @filemtime(public_path('css/player.css')) }}">
+@endpush
 
 @push('scripts')
     <script src="{{ asset('js/lesson-player.js') }}?v={{ @filemtime(public_path('js/lesson-player.js')) }}"></script>
@@ -1353,15 +1039,19 @@
             });
         }
 
-        document.addEventListener("DOMContentLoaded", (event) => {
-            jQuery(document).on('click', '.cr-sidebar_toggle', function() {
-            jQuery('.cr-sidebar').toggleClass('cr-togglesidebar');
+        // Course outline: a column on desktop, a drawer on small screens. The state lives on <html> so Livewire updates keep it.
+        (function () {
+            const root = document.documentElement, small = window.matchMedia('(max-width: 1199px)');
+            const sync = () => document.querySelector('[data-aula-outline]')?.setAttribute('aria-expanded', String(small.matches ? root.classList.contains('au-open') : !root.classList.contains('au-wide')));
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('[data-aula-outline]')) { root.classList.toggle(small.matches ? 'au-open' : 'au-wide'); }
+                else if (e.target.closest('[data-aula-scrim]') || (small.matches && e.target.closest('.cr-sidebar_accordion_content_item a'))) { root.classList.remove('au-open'); }
+                sync();
             });
-            jQuery(document).on('click', '.cr-sidebar_toggle', function() {
-            jQuery('.cr-coursesdetails').toggleClass('cr-coursesdetails_fullwidth');
-            });
-        });
-        
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { root.classList.remove('au-open'); sync(); } });
+            small.addEventListener('change', sync);
+            document.addEventListener('DOMContentLoaded', sync);
+        })();
     </script>
 @endpush
 

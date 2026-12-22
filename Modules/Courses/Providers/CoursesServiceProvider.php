@@ -75,6 +75,14 @@ class CoursesServiceProvider extends ServiceProvider
         Livewire::component('courses::student.course-taking',                        CourseTaking::class);
         Livewire::component('courses::discussion-forum',                              DiscussionForum::class);
         Livewire::component('courses::student.course-list',                           CourseList::class);
+        Livewire::component('courses::student.home',                                 \Modules\Courses\Livewire\Pages\Student\StudentHome\StudentHome::class);
+        Livewire::component('courses::student.calendar',                             \Modules\Courses\Livewire\Pages\Student\StudyCalendar\StudyCalendar::class);
+        Livewire::component('courses::student.grades',                               \Modules\Courses\Livewire\Pages\Student\MyGrades\MyGrades::class);
+        Livewire::component('courses::tutor.home',                                   \Modules\Courses\Livewire\Pages\Tutor\TutorHome\TutorHome::class);
+        Livewire::component('courses::tutor.create-course',                          \Modules\Courses\Livewire\Pages\Tutor\CourseCreation\CreateCourse::class);
+        Livewire::component('courses::tutor.assignments',                            \Modules\Courses\Livewire\Pages\Tutor\CourseAssignments\CourseAssignments::class);
+        Livewire::component('courses::tutor.gradebook',                              \Modules\Courses\Livewire\Pages\Tutor\Gradebook\Gradebook::class);
+        Livewire::component('courses::tutor.question-bank',                          \Modules\Courses\Livewire\Pages\Tutor\QuestionBank\QuestionBank::class);
         Livewire::component('courses::admin.categories',                              Categories::class);
 
     }

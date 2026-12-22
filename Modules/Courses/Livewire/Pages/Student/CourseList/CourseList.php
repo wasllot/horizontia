@@ -78,14 +78,7 @@ class CourseList extends Component
 
         $recommended = $this->keyword === '' ? app(\Modules\Courses\Services\CourseRecommendationService::class)->forStudent(Auth::user(), 3) : collect();
 
-        $onboarding = $this->keyword === '' ? app(\App\Services\StudentOnboardingService::class)->forStudent(Auth::user()) : null;
-
-        return view('courses::livewire.student.course-list.courselist', compact('courses', 'favCourseIds', 'resume', 'certificates', 'recommended', 'onboarding'));
-    }
-
-    public function dismissOnboarding(): void
-    {
-        app(\App\Services\StudentOnboardingService::class)->dismiss(Auth::user());
+        return view('courses::livewire.student.course-list.courselist', compact('courses', 'favCourseIds', 'resume', 'certificates', 'recommended'));
     }
 
     public function loadCoursesData() {

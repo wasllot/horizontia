@@ -1,8 +1,8 @@
 <div class="cr-allcourses" wire:init="loadCoursesData">
     <div class="cr-allcourses_title">
         <div>
-            <h1>{{ __('courses::courses.all_courses_heading') }}</h1>
-            <p>{{ __('courses::courses.course_sub_title') }}</p>
+            <h1>Mis cursos</h1>
+            <p>Tu avance en cada curso y el botón para seguir donde te quedaste.</p>
         </div>
         <div class="am-searchinput">
             <input type="text" aria-label="Buscar en mis cursos" wire:model.live.debounce.500ms="keyword" value="" placeholder="{{ __('courses::courses.search_by_keyword') }}" class="form-control" id="keyword">
@@ -11,7 +11,6 @@
             </span>
         </div>
     </div>
-    @include('courses::partials.onboarding', ['onboarding' => $onboarding ?? null])
     <div class="cr-allcourses_list" wire:target="filters">
         @if($isLoading)
             @for ($i = 0; $i < 5; $i++)
@@ -144,7 +143,7 @@
                             @if(!empty($certificates[$data->course_id]))
                                 <a href="{{ route('certificates.show', ['code' => $certificates[$data->course_id]]) }}" target="_blank" rel="noopener" class="ht-resume-hint" data-testid="cert-card-link">🎓 Ver mi certificado</a>
                             @endif
-                            <a href="{{ route('courses.course-taking', ['slug' => $course->slug] + ($next && $progress > 0 ? ['leccion' => $next['lesson']->id] : [])) }}" class="cr-start-course" data-testid="resume-btn">
+                            <a href="{{ route('courses.course-taking', ['slug' => $course->slug] + ($next && $progress > 0 ? ['leccion' => $next['lesson']->id] : [])) }}" @class(['hz-btn hz-btn--block', 'hz-btn--secondary' => $isTicket || $progress <= 0 || $progress >= 100]) data-testid="resume-btn">
                                 @if($isTicket) Ver mi fecha
                                 @elseif($progress >= 100) Repasar curso
                                 @elseif($progress > 0 && $next) Continuar: {{ \Illuminate\Support\Str::limit(html_entity_decode($next['lesson']->title), 26) }}
@@ -167,7 +166,7 @@
                         @else
                             <h6>Aún no tienes cursos</h6>
                             <p>Cuando compres o te inscribas en un curso aparecerá aquí, con tu avance y el botón para continuar.</p>
-                            <a href="{{ route('courses.search-courses') }}" class="cr-start-course" style="display:inline-flex;max-width:260px;justify-content:center">Explorar cursos</a>
+                            <a href="{{ route('courses.search-courses') }}" class="hz-btn">Explorar cursos</a>
                         @endif
                     </div>
                 </div>

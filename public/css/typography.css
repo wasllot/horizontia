@@ -4,7 +4,8 @@
 
 h1, h2, h3,
 .cr-title-box h1, .cr-title-box h2,
-.hz-dash__head h1, .hz-dash__cardhead h2 {
+.hz-dash__head h1, .hz-dash__cardhead h2,
+.tb-dhb-mainheading h4, .am-title_wrap h4 {
     font-family: var(--hz-font-display) !important;
     font-weight: 700 !important;
     letter-spacing: -.01em;

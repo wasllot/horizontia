@@ -3,6 +3,7 @@
 namespace Modules\Courses\Services\Lessons;
 
 use Carbon\Carbon;
+use Modules\Courses\Models\CourseLiveStream;
 use Modules\Courses\Models\Curriculum;
 use Modules\Courses\Services\LiveSessionService;
 
@@ -24,7 +25,7 @@ class LiveHandler implements LessonHandler
         $dateRules = ['required', 'date'];
         // A session must be scheduled in the future, but re-saving an already-held one (to add the recording) must not fail.
         if (empty($ctx['existing_date']) || $ctx['existing_date'] === null) {
-            $dateRules[] = 'after:now';
+            $dateRules[] = 'after:' . CourseLiveStream::clock()->format('Y-m-d H:i:s');
         }
 
         return [
@@ -65,7 +66,7 @@ class LiveHandler implements LessonHandler
 
         $stream = $lesson->liveStream;
         if ($stream) {
-            $moved = Carbon::parse($payload['date_time'])->ne($stream->date_time);
+            $moved = Carbon::parse($payload['date_time'], config('academy.timezone'))->ne($stream->date_time);
             $stream = $this->sessions->update($stream, $payload + ['status' => \Modules\Courses\Models\CourseLiveStream::STATUS_SCHEDULED]);
             app(\Modules\Courses\Services\LiveRecordingService::class)->publishIfReady($stream);   // sesión terminada + grabación = lección
             if ($moved && $stream->date_time->isFuture()) {

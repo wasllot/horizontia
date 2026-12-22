@@ -148,7 +148,7 @@ class CourseDetails extends Component
                 'pricing',
                 'liveStreams' => function ($q) {
                     $q->where('status', \Modules\Courses\Models\CourseLiveStream::STATUS_SCHEDULED)
-                      ->where('date_time', '>', now())
+                      ->where('date_time', '>', \Modules\Courses\Models\CourseLiveStream::clock())
                       ->orderBy('date_time', 'asc');
                 },
                 'sections' => function($query) {

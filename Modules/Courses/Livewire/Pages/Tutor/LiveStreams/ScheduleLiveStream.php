@@ -28,7 +28,6 @@ class ScheduleLiveStream extends Component
         'title' => 'required|string|max:255',
         'description' => 'nullable|string',
         'meeting_link' => 'nullable|url',
-        'date_time' => 'required|date|after:now',
         'duration_minutes' => 'nullable|integer|min:1',
         'notify_hours_before' => 'nullable|integer|min:0',
     ];
@@ -51,7 +50,7 @@ class ScheduleLiveStream extends Component
 
     public function save()
     {
-        $this->validate();
+        $this->validate($this->rules + ['date_time' => 'required|date|after:' . \Modules\Courses\Models\CourseLiveStream::clock()->format('Y-m-d H:i:s')]);
         $course = $this->guardedCourse($this->course_id);   // a posted id must be a course the user manages
 
         (new LiveSessionService())->create($course, [

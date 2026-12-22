@@ -1,3 +1,7 @@
+@php
+    // The real moment decides the label: a session whose time has passed is over even if nobody marked it.
+    $phases = ['upcoming' => ['success', 'Programada'], 'soon' => ['warning', 'Por empezar'], 'live' => ['danger', 'En vivo'], 'ended' => ['neutral', 'Terminada'], 'cancelled' => ['danger', 'Cancelada']];
+@endphp
 <div>
     <div class="hz-pagehead">
         <div>
@@ -5,7 +9,7 @@
             <p>{{ __('Gestiona tus sesiones programadas, edita detalles o cancela eventos.') }}</p>
         </div>
         <div class="hz-pagehead__actions">
-            <a href="{{ route('courses.tutor.schedule-live-stream') }}" class="hz-btn hz-btn--sm"><i class="am-icon-plus-02" aria-hidden="true"></i> {{ __('Nueva sesión') }}</a>
+            <a href="{{ route('courses.tutor.schedule-live-stream') }}" class="hz-btn"><x-panel.icon name="plus" /> {{ __('Nueva sesión') }}</a>
         </div>
     </div>
 
@@ -33,12 +37,8 @@
                         <tr wire:key="stream-{{ $stream->id }}">
                             <td data-label="{{ __('Curso') }}">
                                 <div class="hz-cell-flex">
-                                    @if ($stream->course->image)
-                                        <img class="hz-thumb" src="{{ mediaUrl($stream->course->image) }}" alt="" loading="lazy" width="40" height="40">
-                                    @else
-                                        <span class="hz-thumb" aria-hidden="true"></span>
-                                    @endif
-                                    <span>{{ \Illuminate\Support\Str::limit($stream->course->title, 40) }}</span>
+                                    <img class="hz-thumb" src="{{ !empty($stream->course?->thumbnail?->path) ? mediaThumb($stream->course->thumbnail->path, 160) : asset('modules/courses/images/course.png') }}" alt="" loading="lazy" width="40" height="40">
+                                    <span>{{ html_entity_decode((string) $stream->course?->title) }}</span>
                                 </div>
                             </td>
                             <td data-label="{{ __('Sesión') }}">
@@ -52,20 +52,15 @@
                                 </div>
                             </td>
                             <td data-label="{{ __('Enlace') }}">
-                                @if ($stream->meeting_link)
-                                    <a class="hz-link" href="{{ $stream->meeting_link }}" target="_blank" rel="noopener"><i class="am-icon-link-01" aria-hidden="true"></i> {{ __('Abrir sala') }}</a>
+                                @if ($stream->meeting_link && !in_array(\Modules\Courses\Services\LiveSessionService::phase($stream), ['ended', 'cancelled'], true))
+                                    <a class="hz-link" href="{{ $stream->meeting_link }}" target="_blank" rel="noopener">{{ __("Abrir sala") }}</a>
                                 @else
                                     <span class="hz-cell-sub">—</span>
                                 @endif
                             </td>
                             <td data-label="{{ __('Estado') }}">
-                                @if ($stream->status == \Modules\Courses\Models\CourseLiveStream::STATUS_SCHEDULED)
-                                    <x-panel.badge tone="success">{{ __('Programado') }}</x-panel.badge>
-                                @elseif ($stream->status == \Modules\Courses\Models\CourseLiveStream::STATUS_COMPLETED)
-                                    <x-panel.badge tone="info">{{ __('Completado') }}</x-panel.badge>
-                                @elseif ($stream->status == \Modules\Courses\Models\CourseLiveStream::STATUS_CANCELLED)
-                                    <x-panel.badge tone="danger">{{ __('Cancelado') }}</x-panel.badge>
-                                @endif
+                                @php [$tone, $label] = $phases[\Modules\Courses\Services\LiveSessionService::phase($stream)]; @endphp
+                                <x-panel.badge :tone="$tone">{{ $label }}</x-panel.badge>
                             </td>
                             <td data-label="{{ __('Acciones') }}">
                                 <div class="hz-acts">

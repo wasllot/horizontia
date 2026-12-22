@@ -20,11 +20,12 @@
         ])
         @stack('styles')
         <x-ui-styles />
+        @stack('styles-last')
         @if( !empty(setting('_general.enable_rtl')) )
             <link rel="stylesheet" type="text/css" href="{{ asset('css/rtl.css') }}">
         @endif
     </head>
-    <body class="am-bodywrap @if( !empty(setting('_general.enable_rtl')) ) am-rtl @endif">
+    <body class="am-bodywrap hz hz--aula @if( !empty(setting('_general.enable_rtl')) ) am-rtl @endif">
         <main class="am-main">
             {{ $slot ?? '' }}
             @yield('content')
@@ -34,6 +35,7 @@
             <script defer src="{{ asset('js/bootstrap.min.js') }}"></script>
             <script defer src="{{ asset('js/select2.min.js') }}"></script>
             <script defer src="{{ asset('js/main.js') }}"></script>
+            <script defer src="{{ asset('js/panel.js') }}?v={{ @filemtime(public_path('js/panel.js')) }}"></script>
             @stack('scripts')
         </main>
     </body>

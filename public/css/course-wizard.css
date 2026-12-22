@@ -453,3 +453,19 @@ body.hz .cr-dateform__grid .cr-span2 { grid-column: 1 / -1; }
 body.hz .cr-dateform__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 @media (max-width: 1100px) { body.hz .cr-date { grid-template-columns: 1fr 1fr; } body.hz .cr-date__actions { grid-column: 1 / -1; justify-content: flex-start; } }
 @media (max-width: 700px) { body.hz .cr-dateform__grid { grid-template-columns: 1fr; } body.hz .cr-date { grid-template-columns: 1fr; } }
+
+/* Fecha límite de la lección y banco de preguntas */
+body.hz .cr-due { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 6px 16px; margin: 0 0 16px; }
+body.hz .cr-due > :is(.cr-hint, .cr-err) { grid-column: 1 / -1; margin: 0; }
+body.hz .cr-quiz__add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+body.hz .cr-bank { display: grid; gap: 2px; max-height: 46vh; margin: 12px 0 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-width: thin; }
+body.hz .cr-bank li { margin: 0; list-style: none; }
+body.hz .cr-bank li::before { content: none; }
+body.hz .cr-bank label { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 10px 12px; border-radius: var(--hz-r-md); cursor: pointer; transition: background var(--hz-t-fast) var(--hz-ease); }
+body.hz .cr-bank label:hover { background: var(--hz-tint-hover); }
+body.hz .cr-bank label > span { display: grid; gap: 2px; min-width: 0; }
+body.hz .cr-bank strong { color: var(--hz-navy-800); font-size: var(--hz-fs-md); font-weight: 600; line-height: 1.4; }
+body.hz .cr-bank small { color: var(--hz-muted); font-size: var(--hz-fs-sm); }
+@media (max-width: 640px) { body.hz .cr-due, body.hz .cr-quiz__add { grid-template-columns: minmax(0, 1fr); } }
+body.hz .cr-qlist > li { list-style: none; }
+body.hz .cr-hint > svg { display: inline-block; vertical-align: -2px; }

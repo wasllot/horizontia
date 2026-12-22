@@ -48,7 +48,7 @@
                                         <span class="cr-lesson__icon cr-t-{{ $g }}"><x-courses::icon :name="$groups[$g]['icon']" :size="15" /></span>
                                         <span class="cr-lesson__text">
                                             <span class="cr-lesson__title">{{ $item->title }}</span>
-                                            <small>{{ $groups[$g]['label'] }}@if ($item->content_length) · {{ max(1, (int) round($item->content_length / 60)) }} min @endif @if ($item->is_preview) · {{ __('Vista previa') }} @endif</small>
+                                            <small>{{ $groups[$g]['label'] }}@if ($item->content_length) · {{ max(1, (int) round($item->content_length / 60)) }} min @endif @if ($item->is_preview) · {{ __('Vista previa') }} @endif @if ($item->due_at) · {{ __('Límite') }} {{ dateEs($item->due_at->copy()->setTimezone(config('academy.timezone')), 'j M') }} @elseif ($item->due_days) · {{ $item->due_days }} {{ __('días') }} @endif</small>
                                         </span>
                                         @unless ($complete[$item->id] ?? false)
                                             <span class="cr-dot" title="{{ __('Falta contenido') }}"></span>
@@ -115,6 +115,27 @@
 
                 <div class="cr-form" wire:key="form-{{ $lesson->id }}-{{ $group }}">
                     @include('courses::livewire.tutor.course-creation.components.manage-course-content.lessons.' . $group)
+
+                    <div class="cr-due" x-data="{ mode: $wire.entangle('dueMode') }">
+                        <div class="cr-field">
+                            <label for="due-mode">{{ __('Fecha límite') }}</label>
+                            <select id="due-mode" class="form-select" x-model="mode">
+                                <option value="">{{ __('Sin fecha límite') }}</option>
+                                <option value="date">{{ __('Un día fijo para todos') }}</option>
+                                <option value="days">{{ __('Días después de inscribirse') }}</option>
+                            </select>
+                        </div>
+                        <div class="cr-field" x-show="mode === 'date'" x-cloak>
+                            <label for="due-date">{{ __('Día límite') }}</label>
+                            <input id="due-date" type="date" class="form-control" wire:model="dueDate">
+                        </div>
+                        <div class="cr-field" x-show="mode === 'days'" x-cloak>
+                            <label for="due-days">{{ __('Días disponibles') }}</label>
+                            <input id="due-days" type="number" min="1" max="730" class="form-control" wire:model="dueDays">
+                        </div>
+                        <p class="cr-hint" x-show="mode !== ''" x-cloak>{{ __('El alumno la verá en su inicio y en su calendario. Después de esa fecha puede terminar la lección, pero aparece como vencida.') }}</p>
+                        @if ($errors->has('dueDate') || $errors->has('dueDays'))<p class="cr-err">{{ $errors->first('dueDate') ?: $errors->first('dueDays') }}</p>@endif
+                    </div>
 
                     <details class="cr-more" @if (trim($lessonDescription) !== '') open @endif>
                         <summary>{{ __('Descripción de la lección (opcional)') }}</summary>

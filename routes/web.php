@@ -150,7 +150,7 @@ Route::middleware(['locale', 'maintenance'])->group(function () {
         Route::middleware('role:tutor|student')->get('gracias/{id}', ThankYou::class)->name('thank-you');
 
         Route::middleware('role:tutor')->prefix('tutor')->name('tutor.')->group(function () {
-            Route::get('panel', ManageAccount::class)->middleware('marketplace:courses.tutor.courses')->name('dashboard');
+            Route::get('panel', ManageAccount::class)->middleware('marketplace:courses.tutor.home')->name('dashboard');
             Route::get('pagos', Payouts::class)->middleware('marketplace')->name('payouts');
             Route::get('perfil', fn() => redirect()->route('tutor.profile.personal-details'))->name('profile');
 
@@ -182,7 +182,7 @@ Route::middleware(['locale', 'maintenance'])->group(function () {
                 Route::get('ajustes-de-cuenta', AccountSettings::class)->name('account-settings');
                 Route::get('identificacion', IdentityVerification::class)->name('identification');
             });
-            Route::get('reservas', UserBooking::class)->middleware('marketplace:courses.course-list')->name('bookings');
+            Route::get('reservas', UserBooking::class)->middleware('marketplace:courses.student.home')->name('bookings');
             Route::get('facturas', Invoices::class)->name('invoices');
             Route::get('datos-de-facturacion', BillingDetail::class)->name('billing-detail');
             Route::get('favoritos', Favourites::class)->middleware('marketplace')->name('favourites');

@@ -10,7 +10,13 @@ Revisión del 2026-10-11 con navegador real (390 px y 1440 px). Hoja de estilos 
 - **Aprendizaje:** «Mis cursos» dice *Comenzar / Continuar: lección X / Repasar curso* y abre en esa lección (`?leccion=ID`, `ResumeService`); el aula retoma sola en la primera lección sin completar; «Siguiente lección» avanza en 8 s con opción de quedarse; estado vacío con botón «Explorar cursos»; meta de certificado («Te falta X%») cuando el curso lo da.
 - **Conversión:** barra de compra fija en móvil (aparece cuando el botón principal sale de pantalla), «Curso nuevo» en lugar de «0.0 (0 reseñas)», nota «Paga con Tarjeta · OXXO · SPEI / garantía de reembolso» (solo promete OXXO/SPEI si Mercado Pago está activo y el modo binario apagado).
 
+- **Estudio (dic 2026)**: inicio del alumno (continuar, pendientes, meta semanal, próximas clases), calendario, «Mis calificaciones»; inicio del instructor (alumnos con atraso, próximas clases, últimos resultados), libro de calificaciones con CSV y banco de preguntas; fechas límite por lección (día fijo o N días tras inscribirse). El aula adopta el diseño del panel.
+
 ## Reglas para no perderlo
+- **Pantallas Livewire de módulos**: regístralas en su `ServiceProvider` (`Livewire::component`). Sin registro se ven bien pero cada clic da error 500; lo vigila `StudyToolsTest::test_every_screen_can_be_found_again_after_a_click`.
+- **Hora de las sesiones en vivo**: `CourseLiveStream.date_time` se guarda tal como se escribe, en `academy.timezone`. Para comparar en consultas usa `CourseLiveStream::clock()`, nunca `now()`.
+- **Aula**: al navegador solo viaja el identificador de cada lección (`setActiveCurriculum(id)`). No imprimas el modelo `Curriculum` en la vista: incluye las respuestas de los tests y enlaces privados.
+- **`#[Url]` en `CourseTaking`** va con nombre completo porque choca con la fachada `URL`; sin eso `?leccion=ID` deja de funcionar en silencio.
 - Un solo `h1` por pantalla; los textos de tema van en español.
 - Botones principales: amarillo `#fed304` con texto `#14213d`. Nunca texto amarillo/dorado sobre blanco: usar `--ux-link` (`#1b4fc4`).
 - Mínimo 12 px de texto y 40 px de alto en elementos táctiles; probar a 390 px.

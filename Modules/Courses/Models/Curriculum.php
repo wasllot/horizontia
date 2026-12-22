@@ -29,11 +29,15 @@ class Curriculum extends Model
         'content_length',
         'sort_order',
         'is_preview',
+        'due_at',
+        'due_days',
     ];
 
     protected $casts = [
         'type' => 'string',
         'is_preview' => 'boolean',
+        'due_at' => 'datetime',
+        'due_days' => 'integer',
     ];
 
     /**
@@ -55,6 +59,17 @@ class Curriculum extends Model
                 ->orWhereNotNull('article_content')
                 ->orWhere(fn ($live) => $live->where('type', 'live')->whereHas('liveStream'));
         });
+    }
+
+    /** Deadline for one student, in the academy's timezone: the fixed date, or N days after they enrolled (end of that day). */
+    public function dueFor(?\DateTimeInterface $enrolledAt): ?\Carbon\Carbon
+    {
+        $tz = config('academy.timezone');
+        if ($this->due_at) {
+            return $this->due_at->copy()->setTimezone($tz);
+        }
+
+        return $this->due_days && $enrolledAt ? \Carbon\Carbon::instance($enrolledAt)->setTimezone($tz)->addDays($this->due_days)->endOfDay() : null;
     }
 
     /** The scheduled session of a "live" lesson. */

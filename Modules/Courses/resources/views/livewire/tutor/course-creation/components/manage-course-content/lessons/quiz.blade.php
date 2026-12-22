@@ -27,6 +27,7 @@
                     <div class="cr-q__tools">
                         <button type="button" class="cr-iconbtn" x-on:click="move(qi, -1)" :disabled="qi === 0" title="{{ __('Subir') }}" aria-label="{{ __('Subir pregunta') }}"><x-courses::icon name="arrow-up" :size="15" /></button>
                         <button type="button" class="cr-iconbtn" x-on:click="move(qi, 1)" :disabled="qi === quiz.questions.length - 1" title="{{ __('Bajar') }}" aria-label="{{ __('Bajar pregunta') }}"><x-courses::icon name="arrow-down" :size="15" /></button>
+                        <button type="button" class="cr-iconbtn" x-on:click="$wire.saveToBank(JSON.parse(JSON.stringify(q)))" title="{{ __('Guardar en el banco') }}" aria-label="{{ __('Guardar pregunta en el banco') }}"><x-courses::icon name="bookmark" :size="15" /></button>
                         <button type="button" class="cr-iconbtn" x-on:click="duplicate(qi)" title="{{ __('Duplicar') }}" aria-label="{{ __('Duplicar pregunta') }}"><x-courses::icon name="copy" :size="15" /></button>
                         <button type="button" class="cr-iconbtn cr-iconbtn--danger" x-on:click="remove(qi)" title="{{ __('Eliminar') }}" aria-label="{{ __('Eliminar pregunta') }}"><x-courses::icon name="trash" :size="15" /></button>
                     </div>
@@ -59,6 +60,33 @@
     </ol>
 
     <p class="cr-hint" x-show="quiz.questions.length === 0">{{ __('Aún no hay preguntas. Añade la primera para crear el test.') }}</p>
-    <button type="button" class="cr-add cr-add--block" x-on:click="add()"><x-courses::icon name="plus" :size="16" /> {{ __('Añadir pregunta') }}</button>
+    <div class="cr-quiz__add">
+        <button type="button" class="cr-add cr-add--block" x-on:click="add()"><x-courses::icon name="plus" :size="16" /> {{ __('Añadir pregunta') }}</button>
+        <button type="button" class="cr-add cr-add--block" x-on:click="openBank()"><x-courses::icon name="folder" :size="16" /> {{ __('Elegir del banco') }}</button>
+    </div>
+    <template x-teleport="body">
+        <div class="hz-overlay" x-show="bank.open" x-cloak x-transition.opacity x-on:keydown.escape.window="bank.open = false" x-on:click.self="bank.open = false">
+            <div class="hz-dialog" role="dialog" aria-modal="true" aria-labelledby="bank-title">
+                <div class="hz-dialog__head">
+                    <h3 id="bank-title">{{ __('Banco de preguntas') }}</h3>
+                    <button type="button" class="hz-iconbtn" x-on:click="bank.open = false" aria-label="{{ __('Cerrar') }}"><x-panel.icon name="x" /></button>
+                </div>
+                <div class="hz-dialog__body">
+                    <p class="hz-dash__none" x-show="bank.loading">{{ __('Cargando…') }}</p>
+                    <p class="hz-dash__none" x-show="!bank.loading && bank.items.length === 0">{{ __('Tu banco está vacío. Guarda una pregunta con el marcador que aparece junto a ella.') }}</p>
+                    <input type="search" class="form-control" x-show="bank.items.length > 0" x-model="bank.search" placeholder="{{ __('Buscar por texto o tema') }}" aria-label="{{ __('Buscar en el banco') }}">
+                    <ul class="cr-bank">
+                        <template x-for="q in bankMatches()" :key="q.bank_id">
+                            <li><label><input type="checkbox" :value="q.bank_id" x-model.number="bank.picked"><span><strong x-text="q.text"></strong><small x-text="(q.topic ? q.topic + ' · ' : '') + q.options.length + ' {{ __('opciones') }}'"></small></span></label></li>
+                        </template>
+                    </ul>
+                </div>
+                <div class="hz-dialog__foot">
+                    <button type="button" class="hz-btn hz-btn--secondary" x-on:click="bank.open = false">{{ __('Cancelar') }}</button>
+                    <button type="button" class="hz-btn" x-on:click="insertPicked()" :disabled="bank.picked.length === 0" x-text="bank.picked.length > 1 ? 'Agregar ' + bank.picked.length + ' preguntas' : 'Agregar pregunta'"></button>
+                </div>
+            </div>
+        </div>
+    </template>
     <p class="cr-hint"><x-courses::icon name="check" :size="14" /> {{ __('Las respuestas correctas nunca se envían al navegador del alumno: la calificación se calcula en el servidor.') }}</p>
 </div>

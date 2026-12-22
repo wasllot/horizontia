@@ -55,7 +55,7 @@ class ManageLiveStreams extends Component
     public function loadList()
     {
         $tutorCourseIds = Course::when(!CourseAccess::isAdmin(), fn ($q) => $q->where('instructor_id', auth()->id()))->pluck('id');
-        $this->liveStreams = CourseLiveStream::with('course')
+        $this->liveStreams = CourseLiveStream::with('course.thumbnail')
             ->whereIn('course_id', $tutorCourseIds)
             ->orderByDesc('date_time')
             ->get();
