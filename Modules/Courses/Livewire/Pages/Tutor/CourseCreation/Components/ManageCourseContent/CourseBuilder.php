@@ -232,7 +232,7 @@ class CourseBuilder extends Component
             'assignment' => $content['quiz'] = (new QuizService())->load($lesson->article_content),
             default => null,
         };
-        if (in_array($lesson->type, ['yt_link', 'vm_link', 'genially_link'], true) && $lesson->content_length) {
+        if (in_array($lesson->type, ['yt_link', 'vm_link', 'genially_link', 'scorm'], true) && $lesson->content_length) {
             $content['duration_min'] = (int) round($lesson->content_length / 60);
         }
         if ($lesson->type === 'live' && ($stream = $lesson->liveStream)) {
@@ -363,6 +363,12 @@ class CourseBuilder extends Component
         if ($i !== false && isset($ordered[$i + 1])) {
             $this->loadLesson($ordered[$i + 1]);
         }
+    }
+
+    /** A new package was chosen: the message about the previous one no longer applies. */
+    public function updatedScormUpload(): void
+    {
+        $this->resetErrorBag(['content.files.scorm', 'content.scorm']);
     }
 
     public function updatedVideoUpload(): void

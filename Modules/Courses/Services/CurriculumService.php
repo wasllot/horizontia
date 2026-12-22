@@ -2,6 +2,7 @@
 
 namespace Modules\Courses\Services;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Courses\Models\Curriculum;
@@ -107,6 +108,16 @@ class CurriculumService {
             'duration' => $duration, 
             'section_id' => $sectionId
         ]);
+    }
+
+    /** The student is through with this lesson: it counts in full towards the course progress. */
+    public function completeLesson(User $student, Curriculum $lesson): void
+    {
+        $row = Watchtime::firstOrNew(['user_id' => $student->id, 'curriculum_id' => $lesson->id], ['course_id' => $lesson->section->course_id, 'section_id' => $lesson->section_id, 'duration' => 0]);
+        if (!$row->exists || (int) $row->duration < (int) $lesson->content_length) {
+            $row->duration = (int) $lesson->content_length;
+            $row->save();
+        }
     }
 
     public function getWatchtime(int $curriculumId, int $sectionId) {

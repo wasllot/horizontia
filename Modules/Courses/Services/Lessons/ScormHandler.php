@@ -15,7 +15,10 @@ class ScormHandler implements LessonHandler
     {
         $required = empty($ctx['has_content']) ? 'required' : 'nullable';
 
-        return ['files.scorm' => [$required, 'file', 'mimes:zip', 'max:' . (int) (setting('_general.max_scorm_size') ?: 512) * 1024]];
+        return [
+            'files.scorm' => [$required, 'file', 'mimes:zip', 'max:' . (int) (setting('_general.max_scorm_size') ?: 512) * 1024],
+            'duration' => ['nullable', 'integer', 'min:0', 'max:86400'],
+        ];
     }
 
     public function messages(): array
@@ -31,8 +34,9 @@ class ScormHandler implements LessonHandler
     {
         /** @var UploadedFile|null $file */
         $file = $data['files']['scorm'] ?? null;
+        $length = isset($data['duration']) ? ['content_length' => (int) $data['duration']] : [];
         if (!$file) {
-            return [];   // re-saving a lesson that already has its package
+            return $length;   // re-saving a lesson that already has its package
         }
 
         $path = $file->storeAs('scorm_temp', \Illuminate\Support\Str::uuid() . '.zip', getPrivateDisk());
@@ -42,7 +46,7 @@ class ScormHandler implements LessonHandler
             throw ValidationException::withMessages(['content.scorm' => 'Paquete SCORM no válido: ' . ($scorm->lastError ?: 'no se encontró el punto de entrada (imsmanifest.xml o index.html) o contiene archivos no permitidos.')]);
         }
 
-        return ['media_path' => $entry, 'article_content' => null, 'content_length' => (int) ($data['duration'] ?? 0)];
+        return $length + ['media_path' => $entry, 'article_content' => null] + ($lesson->type === 'scorm' ? [] : ['content_length' => 0]);
     }
 
     public function isComplete(Curriculum $lesson): bool

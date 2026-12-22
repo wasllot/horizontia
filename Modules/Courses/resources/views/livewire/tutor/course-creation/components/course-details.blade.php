@@ -134,7 +134,7 @@
                                         <option></option>
                                         @if (!empty($levels))
                                             @foreach($levels as $courseLevel=>$index)
-                                                <option wire:key="{{ $index }}" value="{{ $courseLevel }}" @if ($courseLevel === $level) selected @endif>{{ Str::ucfirst($courseLevel) }}</option>
+                                                <option wire:key="{{ $index }}" value="{{ $courseLevel }}" @if ($courseLevel === $level) selected @endif>{{ $courseLevel === 'all' ? __('Todos los niveles') : __('courses::courses.' . $courseLevel) }}</option>
                                             @endforeach
                                         @endif
                                     </select>
@@ -148,7 +148,7 @@
                                         <option></option>
                                     @if (!empty($languages))
                                         @foreach($languages as $language)
-                                            <option wire:key="{{ $language->id }}" value="{{ $language->id }}" @if ($language_id === $language->id) selected @endif>{{ $language->name }}</option>
+                                            <option wire:key="{{ $language->id }}" value="{{ $language->id }}" @if ($language_id === $language->id) selected @endif>{{ languageLabel($language->name) }}</option>
                                         @endforeach
                                     @endif
                                     </select>
@@ -291,16 +291,6 @@
         document.addEventListener('livewire:initialized', function() {
             $(document).on('summernote.change', '#description', function(we, contents, $editable) {
                 @this.set("description",contents, false);
-            });
-
-            // Count characters on paste
-            $(document).on('summernote.paste', '#description', function(we, e) {
-                setTimeout(() => {
-                    let content = $('#description').summernote('code');
-                    let text = $('<div>').html(content).text();
-                    let charCount = text.length;
-                    $('.characters-count').text(charCount + ' characters');
-                }, 0);
             });
         });
 

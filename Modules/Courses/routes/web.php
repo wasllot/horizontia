@@ -83,7 +83,7 @@ Route::middleware(['locale', 'maintenance', 'enabled:courses'])->as('courses.')-
     });
 
     Route::get('contenido-scorm/{curriculumId}/{path}', [\Modules\Courses\Http\Controllers\ScormAssetController::class, 'show'])
-        ->where('path', '.*')->middleware('auth')->name('scorm.asset');
+        ->where('path', '.*')->name('scorm.asset');   // the controller decides: free previews need no account
 
     Route::get('video-seguro/{path}', [VideoController::class, 'play'])->where('path', '.*')->name('secure.video');
 

@@ -1144,6 +1144,9 @@ body.hz.hz .am-disputelist, body.hz.hz .am-dispute-system .am-disputelist_wrap >
 body.hz.hz table:has(> thead) tbody tr td { background: var(--hz-tint); }
 body.hz.hz table:has(> thead) tbody tr:hover td { background: var(--hz-tint-hover); }
 body.hz.hz table:has(> thead) tbody tr td:last-child { position: sticky; right: 0; }
+/* El menú ⋯ abierto va por encima de la última columna de las filas de abajo, que también es fija */
+body.hz.hz table:has(> thead) tbody tr td:last-child:has(.dropdown-menu.show) { z-index: 6; }
+body.hz.hz.hz .am-itemdropdown_list li a, body.hz.hz.hz .am-itemdropdown_list li a i { text-decoration: none !important; }
 @media (max-width: 820px) { body.hz.hz table:has(> thead) tbody tr td, body.hz.hz table:has(> thead) tbody tr:hover td { background: transparent; position: static; } }
 
 /* 14.6 Formularios del tema (blog, categorías, ajustes…): sin cajas anidadas, asteriscos en línea, editor y interruptores integrados. */
@@ -1168,7 +1171,9 @@ body.hz .tb-tag { display: inline-flex; align-items: center; gap: 6px; padding: 
 body.hz .tb-tag i { cursor: pointer; opacity: .6; } body.hz .tb-tag i:hover { opacity: 1; }
 body.hz .tb-dbtnarea { margin-top: 18px; }
 /* Summernote: marco relleno, barra sin bordes y zona de escritura en blanco. */
-body.hz .note-editor.note-frame, body.hz .note-editor.note-airframe { border: 0; border-radius: var(--hz-r-md); background: var(--hz-field); overflow: hidden; }
+body.hz .note-editor.note-frame, body.hz .note-editor.note-airframe { border: 0; border-radius: var(--hz-r-md); background: var(--hz-field); overflow: clip; }
+/* el marco crece con su contenido: con alto fijo, al escribir se desplazaba por dentro y escondía la barra de formato */
+body.hz.hz .am-custom-editor .note-editor.note-frame:not(.fullscreen) { height: auto; max-height: none; }
 body.hz .note-editor .note-toolbar { background: transparent; border: 0; padding: 8px 10px 4px; }
 body.hz .note-editor .note-btn { border: 0; background: transparent; border-radius: 6px; color: var(--hz-text-2); }
 body.hz .note-editor .note-btn:hover, body.hz .note-editor .note-btn.active { background: var(--hz-surface); color: var(--hz-navy-800); }

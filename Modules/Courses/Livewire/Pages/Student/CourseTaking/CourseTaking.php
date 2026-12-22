@@ -28,6 +28,7 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Renderless;
 use Livewire\WithFileUploads;
 use Modules\Courses\Models\AssignmentSubmission;
+use Modules\Courses\Models\ScormProgress;
 
 class CourseTaking extends Component
 {
@@ -305,6 +306,16 @@ class CourseTaking extends Component
         $this->activeCurriculum = $this->activeFrom($curriculum);
         $this->startLesson = $curriculum->id;   // the address follows the open lesson, so reloading stays on it
         $this->setActiveCurriculmPath();
+    }
+
+    /** The SCORM package finished: ScormController already recorded it, here only the course progress is brought up to date. */
+    public function scormCompleted($curriculumId): void
+    {
+        $lesson = (int) $curriculumId;
+        if ($this->role !== 'student' || $lesson !== (int) ($this->activeCurriculum['id'] ?? 0) || !ScormProgress::isDone((int) Auth::id(), $lesson)) {
+            return;
+        }
+        $this->updateWatchtime(true);
     }
 
     public function markAsCompleted()

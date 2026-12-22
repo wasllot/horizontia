@@ -454,7 +454,7 @@
                                                                 </div>
                                                                 <div class="cr-info-item">
                                                                     <i class="am-icon-dribbble-01"></i>
-                                                                    <span>{{ $course->language->name }}</span>
+                                                                    <span>{{ languageLabel($course->language?->name) }}</span>
                                                                 </div>
                                                             </div>
                                                             <div class="cr-lesson-count">

@@ -658,7 +658,7 @@
                                                                     <div class="cr-question">
                                                                         <div class="cr-frame">
                                                                             <div class="cr-div">
-                                                                                @if( in_array($curriculum->type, ['video', 'yt_link', 'vm_link']))
+                                                                                @if( in_array($curriculum->type, ['video', 'yt_link', 'vm_link', 'genially_link']))
                                                                                     <svg width="15" height="16" viewBox="0 0 15 16" fill="none">
                                                                                         <g opacity="0.8">
                                                                                         <path d="M1.875 11.0711V4.92885C1.875 3.68539 1.875 3.06366 2.13554 2.71064C2.36269 2.40287 2.71108 2.20748 3.09214 2.17415C3.52922 2.13591 4.05974 2.46012 5.12076 3.10852L10.1463 6.17967C11.1311 6.78153 11.6236 7.08246 11.7914 7.46987C11.938 7.80809 11.938 8.19191 11.7914 8.53013C11.6236 8.91754 11.1311 9.21847 10.1463 9.82034L5.12076 12.8915C4.05974 13.5399 3.52922 13.8641 3.09214 13.8259C2.71108 13.7925 2.36269 13.5971 2.13554 13.2894C1.875 12.9363 1.875 12.3146 1.875 11.0711Z" stroke="#585858" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -666,6 +666,8 @@
                                                                                     </svg> 
                                                                                 @elseif($curriculum->type == 'article')
                                                                                     <i class="am-icon-file-06"></i>
+                                                                                @elseif(in_array($curriculum->type, ['scorm', 'live', 'assignment']))
+                                                                                    <x-courses::icon :name="['scorm' => 'package', 'live' => 'live', 'assignment' => 'check'][$curriculum->type]" :size="16" />
                                                                                 @endif
                                                                                 <div class="cr-frame-2">
                                                                                     <p class="cr-label">{{ $curriculum->title }}</p>
@@ -694,7 +696,7 @@
                                                                                                 type: '{{ $curriculum->type }}',
                                                                                                 articleTitle: @js($curriculum->title),
                                                                                                 articleContent: @js($curriculum->type === 'article' ? $curriculum->article_content : null),
-                                                                                                videoUrl: @js(getVideoUrl($curriculum)), 
+                                                                                                videoUrl: @js($curriculum->type === 'scorm' ? scormEntryUrl($curriculum->id, $curriculum->media_path, $curriculum->updated_at?->timestamp) : ($curriculum->type === 'genially_link' ? (new \Modules\Courses\Services\Lessons\GeniallyHandler())->normalize((string) $curriculum->media_path) : getVideoUrl($curriculum))), 
                                                                                                 viewContent() {
                                                                                                     if (this.type === 'article') {
                                                                                                         document.getElementById('articleModalLabel').innerHTML = this.articleTitle;
@@ -1104,7 +1106,7 @@
                                                         </li>
                                                     @endif
                                                     @foreach ($course->instructor->languages->take(2) as $language)
-                                                        <li><span>{{ ucfirst($language->name) }}</span></li>
+                                                        <li><span>{{ languageLabel($language->name) }}</span></li>
                                                     @endforeach
                                                     @if($course->instructor->languages->count() > 2)
                                                         <li><span>+{{ $course->instructor->languages->count() - 2 }} {{ __('courses::courses.more') }}</span></li>
@@ -1272,6 +1274,7 @@
 </div>
 @push('styles')
 <link rel="stylesheet" href="{{ asset('modules/courses/css/main.css') }}">
+<style>.cr-preview-scorm{height:min(66vh,640px);border:0;display:block}</style>
 @vite([
     'public/css/videojs.css',
     'public/css/flags.css',
@@ -1280,6 +1283,7 @@
 
 @push('scripts')
 <script src="{{ asset('js/video.min.js') }}"></script>
+<script src="{{ asset('js/scorm-api-wrapper.js') }}?v={{ @filemtime(public_path('js/scorm-api-wrapper.js')) }}"></script>
 
 <script type="text/javascript" data-navigate-once>
 
@@ -1290,11 +1294,16 @@
       
         const container = document.querySelector('.cr-offering-videojs');
 
-        container.innerHTML = type === 'yt_link' || type === 'vm_link' 
-        ? `<iframe id="${id}" class="cr-promotional-video" width="100%" height="400" src="${videoPath}" frameborder="0" allowfullscreen></iframe>`
+        const embedded = ['yt_link', 'vm_link', 'genially_link', 'scorm'].includes(type);
+        document.querySelector('#videoModal .modal-dialog').classList.toggle('modal-xl', type === 'scorm');
+        if (type === 'scorm') HorizontiaScorm.open({ preview: true });   // before the package loads: it looks for the API as soon as it starts
+        container.innerHTML = embedded
+        ? `<iframe id="${id}" class="cr-promotional-video${type === 'scorm' ? ' cr-preview-scorm' : ''}" width="100%" height="400" src="${videoPath}" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`
         : `<video id="${id}" class="video-js vjs-default-skin d-none cr-promotional-video" width="100%" height="400" controls></video>`;
+        // An embedded lesson or video would keep sounding behind the page
+        if (embedded) document.getElementById('videoModal').addEventListener('hidden.bs.modal', () => { container.innerHTML = ''; }, { once: true });
 
-        if (type !== 'yt_link' && type !== 'vm_link') {
+        if (!embedded) {
             setTimeout(() => {
                 player = videojs(id);
                 player.src({ type: 'video/mp4', src: videoPath });

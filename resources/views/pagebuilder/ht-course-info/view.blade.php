@@ -7,7 +7,7 @@
                 <h2>{{ pagesetting('heading') ?: $course->title }}</h2>
                 @if ($course->subtitle)<p>{{ $course->subtitle }}</p>@endif
                 <ul class="ht-course-info__facts">
-                    <li><strong>Nivel</strong> {{ ucfirst($course->level) }}</li>
+                    <li><strong>Nivel</strong> {{ $course->level === 'all' ? 'Todos los niveles' : __('courses::courses.' . $course->level) }}</li>
                     <li><strong>Lecciones</strong> {{ $course->curriculums()->count() }}</li>
                     <li><strong>Duración</strong> {{ getCourseDuration($course->content_length) }}</li>
                 </ul>

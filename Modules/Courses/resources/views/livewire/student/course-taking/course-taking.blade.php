@@ -236,21 +236,11 @@
                             </div>
 
                     @elseif($activeCurriculum['type'] == 'scorm')
-                        <div class="cr-scorm-player" x-data="{ loading: true, fullscreen: false }"
+                        {{-- wire:key: al pasar de un paquete a otro el reproductor se crea de nuevo (y con él, su sesión SCORM) --}}
+                        <div class="cr-scorm-player" wire:key="scorm-{{ $activeCurriculum['id'] }}" x-data="{ loading: true, fullscreen: false }"
+                            x-init="HorizontiaScorm.open(@js(['id' => (int) $activeCurriculum['id'], 'csrf' => csrf_token(), 'base' => url('/'), 'user' => (string) auth()->id(), 'name' => (string) auth()->user()?->profile?->full_name])); $nextTick(() => { $refs.paquete.src = @js(scormEntryUrl($activeCurriculum['id'], $activeCurriculum['media_path'], strtotime($activeCurriculum['updated_at'] ?? '') ?: null)); })"
+                            x-on:scorm-finished.window="if ($event.detail.id === {{ (int) $activeCurriculum['id'] }}) { @role('student') $wire.scormCompleted($event.detail.id); @endrole showNextItemContent(); }"
                             x-on:fullscreenchange.window="fullscreen = !!document.fullscreenElement">
-                            <script src="{{ asset('js/scorm-api-wrapper.js') }}"></script>
-                            <script>
-                                if (typeof window.API !== 'undefined') {
-                                    window.API.init('{{ $activeCurriculum['id'] }}', '{{ csrf_token() }}', '{{ url('/') }}');
-                                }
-                                window.addEventListener('scorm-finished', function(e) {
-                                    @role('student')
-                                    @this.call('updateWatchtime', true);
-                                    @endrole
-                                    showNextItemContent();
-                                });
-                            </script>
-
                             {{-- Header bar --}}
                             <div class="cr-scorm-header">
                                 <div class="cr-scorm-header-left">
@@ -283,18 +273,18 @@
                             </div>
 
                             {{-- iframe container --}}
-                            <div class="cr-scorm-frame-wrap" :class="{ 'cr-scorm-loading': loading }">
+                            <div class="cr-scorm-frame-wrap" wire:ignore :class="{ 'cr-scorm-loading': loading }">
                                 <div class="cr-scorm-spinner" x-show="loading">
                                     <div class="cr-scorm-spinner-ring"></div>
                                     <span>Cargando contenido...</span>
                                 </div>
                                 <iframe
                                     id="scorm-iframe-{{ $activeCurriculum['id'] }}"
-                                    src="{{ scormEntryUrl($activeCurriculum['id'], $activeCurriculum['media_path']) }}"
+                                    x-ref="paquete"
                                     frameborder="0"
                                     allowfullscreen="true"
                                     allow="autoplay; fullscreen"
-                                    x-on:load="loading = false"
+                                    x-on:load="if ($el.src) loading = false"
                                     :style="loading ? 'opacity:0;pointer-events:none' : 'opacity:1'"
                                     style="width:100%;height:100%;border:none;transition:opacity .3s;">
                                 </iframe>
@@ -924,6 +914,7 @@
 @endpush
 
 @push('scripts')
+    <script src="{{ asset('js/scorm-api-wrapper.js') }}?v={{ @filemtime(public_path('js/scorm-api-wrapper.js')) }}"></script>
     <script src="{{ asset('js/lesson-player.js') }}?v={{ @filemtime(public_path('js/lesson-player.js')) }}"></script>
     <script defer src="{{ asset('modules/courses/js/nouislider.min.js')}}"></script>
     <script src="{{ asset('js/video.min.js') }}"></script>

@@ -263,6 +263,10 @@ function formatSelect2Selection(option) {
 }
 
 var charLimit = 500;
+/** Lo que lleva escrito un editor (sin el salto final que añade el navegador). */
+function editorLength(editable) {
+    return editable.innerText.replace(/\n+$/, '').length;
+}
 function summernoteConfigs(
     selector = '.summernote',
     charSelector = '.total-characters'
@@ -292,66 +296,27 @@ function summernoteConfigs(
                 }
             },
             onKeydown: function (e) {
-                var t = e.currentTarget.innerText;
-                charLeft(t.trim().length, charSelector);
-                if (
-                    t.trim().length >= charLimit &&
-                    ![8, 37, 39, 46, 65, 88, 67, 65 + 91, 88 + 91, 67 + 91].includes(
-                        e.keyCode
-                    )
-                ) {
+                // Al llegar al límite solo se detiene lo que añadiría texto: borrar, moverse y los atajos siguen funcionando.
+                let writes = (e.key?.length === 1 || e.key === 'Enter') && !e.ctrlKey && !e.metaKey && !e.altKey;
+                let replaces = !window.getSelection()?.isCollapsed;
+                if (writes && !replaces && editorLength(e.currentTarget) >= charLimit) {
                     e.preventDefault();
-                    return;
                 }
-
-                if (charSelector != '.total-characters') {
-                    return;
-                }
-                if (t.trim().length >= charLimit) {
-                    if (
-                        e.keyCode != 8 &&
-                        !(e.keyCode >= 37 && e.keyCode <= 40) &&
-                        e.keyCode != 46 &&
-                        !(e.keyCode == 32 && e.spaceKey) &&
-                        !(e.keyCode == 88 && e.ctrlKey) &&
-                        !(e.keyCode == 67 && e.ctrlKey)
-                    )
-                        e.preventDefault();
-                }
+            },
+            onKeyup: function (e) {
+                charLeft(editorLength(e.currentTarget), charSelector);
             },
             onPaste: function (e) {
                 e.preventDefault();
-                // Get plain text from clipboard
-                let bufferText = (
-                    (e.originalEvent || e).clipboardData || window.clipboardData
-                ).getData('Text');
-                console.log(bufferText.length, bufferText)
-                let characters = jQuery(selector)
-                    .summernote('code')
-                    .replace(/(<([^>]+)>)/gi, '');
-                let totalCharacters = characters?.trim()?.length;
-                let t = e.currentTarget.innerText;
-
-                // Calculate max characters that can be pasted
-                let maxPaste = Math.min(
-                    bufferText.length,
-                    charLimit - t.length
-                );
-                let maxText = bufferText.substring(0, maxPaste);
-                // Insert plain text at cursor position
-                if (maxPaste > 0) {
-                    const selection = window.getSelection();
-                    const range = selection.getRangeAt(0);
-                    range.deleteContents();
-                    range.insertNode(document.createTextNode(maxText));
+                let editable = e.currentTarget;
+                let text = ((e.originalEvent || e).clipboardData || window.clipboardData).getData('Text');
+                let selected = window.getSelection()?.toString().length || 0;
+                let room = charLimit - editorLength(editable) + selected;
+                if (room > 0) {
+                    // insertText respeta la selección y se puede deshacer con Ctrl+Z.
+                    document.execCommand('insertText', false, text.substring(0, room));
                 }
-                let remainingChar = totalCharacters + maxText.length;
-                console.log('remainingChar',remainingChar)
-
-                charLeft(remainingChar, charSelector);
-            },
-            onCut: function (e) {
-                e.preventDefault();
+                charLeft(editorLength(editable), charSelector);
             },
         },
     };
@@ -433,10 +398,10 @@ function charLeft(contentLength = 0, charSelector) {
         if (charShow < 0) {
             charShow = 0;
         }
-        let charLeftHtml = `<div class='tu-input-counter'><span>Characters left:</span><b>${charShow}</b> / <em> ${charLimit}</em></div>`;
+        let charLeftHtml = `<div class='tu-input-counter'><span>Caracteres disponibles:</span> <b>${charShow}</b> / <em> ${charLimit}</em></div>`;
         jQuery(charSelector).html(charLeftHtml);
     } else {
-        let charLeftHtml = `<div class='tu-input-counter'><span>Caracteres:</span> ${contentLength}</div>`;
+        let charLeftHtml = `<div class='tu-input-counter'><span>Caracteres:</span> ${contentLength} / ${charLimit}</div>`;
         jQuery(charSelector).html(charLeftHtml);
     }
 }

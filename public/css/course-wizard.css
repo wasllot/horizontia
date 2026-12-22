@@ -366,6 +366,10 @@ body.hz .cr-create-course input.cr-toggle::after { display: none; }
 /* Paso Detalles: contenido principal a la izquierda y clasificación a la derecha */
 body.hz .cr-create-course .am-themeform .form-group-wrap.cr-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 28px; align-items: start; }
 body.hz .cr-col { display: grid; gap: 22px; min-width: 0; }
+/* panel.css quita el espacio entre grupos en los formularios generales; aquí las columnas y tarjetas lo ponen ellas */
+body.hz .hz-content .cr-create-course .cr-col:has(> .form-group) { row-gap: 22px; }
+body.hz .hz-content .cr-create-course .cr-sidecard:has(> .form-group) { row-gap: 18px; }
+body.hz.hz .cr-create-course .am-themeform label.cr-choice__opt { padding: 14px 16px; }
 body.hz .cr-sidecard { display: grid; gap: 18px; padding: 18px; border-radius: var(--hz-r-lg); background: var(--hz-tint); }
 body.hz .cr-sidecard__title { margin: 0; color: var(--hz-muted); font-size: var(--hz-fs-xs); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 body.hz .cr-sidecard .form-group-two-wrap { grid-template-columns: minmax(0, 1fr); gap: 18px; }

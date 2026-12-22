@@ -9,6 +9,11 @@ use Modules\Courses\Models\Curriculum;
 /** Registry of {@see LessonHandler}s keyed by stored type, and the single entry point to save a lesson's content. */
 class LessonSaver
 {
+    /**
+     * What a lesson is worth when nobody said how long it takes. The course progress adds up minutes, so a lesson of 0 could never be finished.
+     */
+    public const DEFAULT_LENGTH = 600;
+
     /** @var array<string, LessonHandler> */
     private array $handlers = [];
 
@@ -51,7 +56,11 @@ class LessonSaver
         }
 
         $attrs = $handler->apply($lesson, $validator->validated() + ['files' => $input['files'] ?? []]);
-        $lesson->forceFill($attrs + ['type' => $type])->save();
+        $lesson->forceFill($attrs + ['type' => $type]);
+        if ((int) $lesson->content_length <= 0 && $handler->isComplete($lesson)) {
+            $lesson->content_length = self::DEFAULT_LENGTH;
+        }
+        $lesson->save();
 
         return $lesson->refresh();
     }

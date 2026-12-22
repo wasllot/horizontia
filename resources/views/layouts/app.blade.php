@@ -94,7 +94,7 @@
         <script src="{{ asset('js/panel-compat.js') }}?v={{ @filemtime(public_path('js/panel-compat.js')) }}" data-navigate-once></script>
         <script defer src="{{ asset('js/bootstrap.min.js') }}" data-navigate-once></script>
         <script defer src="{{ asset('js/select2.min.js') }}" data-navigate-once></script>
-        <script defer src="{{ asset('js/main.js') }}" data-navigate-once></script>
+        <script defer src="{{ asset('js/main.js') }}?v={{ @filemtime(public_path('js/main.js')) }}" data-navigate-once></script>
         <script defer data-navigate-once src="{{ asset('js/panel.js') }}?v={{ @filemtime(public_path('js/panel.js')) }}"></script>
         @stack('scripts')
         @if(showAIWriter())

@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Modules\Courses\Models\Curriculum;
 use Modules\Courses\Services\CourseAccessService;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Streams extracted SCORM package files stored on a remote private disk (R2/S3).
@@ -24,15 +24,16 @@ class ScormAssetController extends Controller
         'ttf' => 'font/ttf', 'swf' => 'application/x-shockwave-flash', 'pdf' => 'application/pdf',
     ];
 
-    public function show(Request $request, int $curriculumId, string $path): StreamedResponse
+    public function show(Request $request, int $curriculumId, string $path): Response
     {
         $curriculum = Curriculum::with('section.course')->findOrFail($curriculumId);
 
+        // Free previews open without an account; anything else needs one with access to the course
         if ($curriculum->type !== 'scorm' || !app(CourseAccessService::class)->canViewCurriculum($request->user(), $curriculum)) {
-            abort(403);
+            return $request->user() ? abort(403) : redirect()->guest(route('login'));
         }
 
-        $path = ltrim($path, '/');
+        $path = preg_replace('~^r\d{9,11}/~', '', ltrim($path, '/'));   // the version added by scormEntryUrl()
         if ($path === '' || str_contains($path, '..')) {
             abort(404);
         }

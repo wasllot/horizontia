@@ -17,7 +17,7 @@
         </div>
         <div class="cr-noticeboard">
             <div class="cr-noticeboard_title">
-                <h3>Posted on noticeboard</h3>
+                <h3>{{ __('Avisos publicados') }}</h3>
             </div>
             <ul class="am-promoslist">
                 @if (!empty($noticeboards) && $noticeboards->isNotEmpty())

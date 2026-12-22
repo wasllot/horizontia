@@ -335,18 +335,20 @@ if (!function_exists('scormEntryUrl')) {
     /**
      * Local installs keep serving SCORM from public/storage; remote private disks (R2/S3)
      * go through ScormAssetController, which checks enrollment on every file.
+     * $version changes the address when the package is replaced, so browsers do not keep showing the old one.
      */
-    function scormEntryUrl($curriculumId, ?string $mediaPath): string
+    function scormEntryUrl($curriculumId, ?string $mediaPath, ?int $version = null): string
     {
         if (empty($mediaPath)) {
             return '';
         }
         if (str_starts_with($mediaPath, 'storage/')) {
-            return asset($mediaPath);
+            return asset($mediaPath) . ($version ? '?v=' . $version : '');
         }
         $prefix = 'scorm/' . $curriculumId . '/';
         $entry = str_starts_with($mediaPath, $prefix) ? substr($mediaPath, strlen($prefix)) : $mediaPath;
 
-        return route('courses.scorm.asset', ['curriculumId' => $curriculumId, 'path' => $entry]);
+        // In the path (not in the query) so the files the package asks for with relative addresses change too
+        return route('courses.scorm.asset', ['curriculumId' => $curriculumId, 'path' => ($version ? 'r' . $version . '/' : '') . $entry]);
     }
 }

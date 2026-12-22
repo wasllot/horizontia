@@ -10,7 +10,10 @@ use Livewire\Livewire;
 use Modules\Courses\Http\Controllers\ScormController;
 use Modules\Courses\Livewire\Pages\Tutor\CourseCreation\Components\ManageCourseContent\CourseBuilder;
 use Modules\Courses\Models\Curriculum;
+use Modules\Courses\Models\Enrollment;
 use Modules\Courses\Models\ScormProgress;
+use Modules\Courses\Models\Watchtime;
+use Modules\Courses\Services\Lessons\LessonSaver;
 use Tests\Feature\Support\SeedsPlatformData;
 use Tests\TestCase;
 use ZipArchive;
@@ -271,6 +274,7 @@ class ScormFlowTest extends TestCase
     {
         $student = $this->student();
         $curriculum = $this->scormCurriculum();
+        $this->enrol($student, $curriculum);
         ScormProgress::where('user_id', $student->id)->where('curriculum_id', $curriculum->id)->delete();
 
         // LMSInitialize with no prior progress.
@@ -303,6 +307,101 @@ class ScormFlowTest extends TestCase
         $reload->assertOk();
         $reload->assertJsonPath('cmi.core.lesson_status', 'completed');
         $reload->assertJsonPath('cmi.core.score.raw', 92);
+    }
+
+    /** The bug: a package saved with 0 minutes could be passed with 100 and the course stayed at 0 %. */
+    public function test_finishing_a_scorm_lesson_moves_the_course_progress(): void
+    {
+        $student = $this->student();
+        $curriculum = $this->scormCurriculum();
+        $this->enrol($student, $curriculum);
+        $saved = (new LessonSaver())->save($curriculum, 'scorm', ['files' => ['scorm' => UploadedFile::fake()->createWithContent('qa-largo.zip', $this->buildScormZip())]]);
+        $this->pathsToClean[] = public_path('storage/scorm/' . $curriculum->id);
+        $this->assertSame(LessonSaver::DEFAULT_LENGTH, (int) $saved->content_length);
+        $watched = fn () => (int) Watchtime::where('user_id', $student->id)->where('curriculum_id', $curriculum->id)->value('duration');
+        $send = fn (string $status) => $this->actingAs($student)->postJson("/scorm/progress/{$curriculum->id}", ['cmi' => ['core' => ['lesson_status' => $status]]])->assertOk();
+
+        // Leaving half way or failing does not finish the lesson.
+        $send('incomplete')->assertJson(['completed' => false]);
+        $send('failed')->assertJson(['completed' => false]);
+        $this->assertSame(0, $watched());
+
+        $send('passed')->assertJson(['completed' => true]);
+        $this->assertSame(LessonSaver::DEFAULT_LENGTH, $watched());
+
+        // Opening it again must not take the credit away.
+        $send('incomplete')->assertJson(['completed' => true]);
+        $this->assertSame('passed', ScormProgress::where('user_id', $student->id)->where('curriculum_id', $curriculum->id)->value('lesson_status'));
+    }
+
+    public function test_the_author_can_say_how_long_a_scorm_lesson_takes(): void
+    {
+        $curriculum = $this->scormCurriculum();
+        $this->pathsToClean[] = public_path('storage/scorm/' . $curriculum->id);
+        $saver = new LessonSaver();
+        $zip = ['scorm' => UploadedFile::fake()->createWithContent('qa-min.zip', $this->buildScormZip())];
+
+        $this->assertSame(1500, (int) $saver->save($curriculum, 'scorm', ['duration' => 1500, 'files' => $zip])->content_length);
+        $this->assertSame(1200, (int) $saver->save($curriculum->refresh(), 'scorm', ['duration' => 1200])->content_length);   // without uploading it again
+        $this->assertSame(1200, (int) $saver->save($curriculum->refresh(), 'scorm', ['duration' => null])->content_length);
+    }
+
+    public function test_only_someone_who_may_open_the_lesson_can_touch_its_progress(): void
+    {
+        $curriculum = $this->scormCurriculum();
+        $curriculum->update(['is_preview' => false]);
+        $student = $this->student();
+        Enrollment::where('student_id', $student->id)->where('course_id', $curriculum->section->course_id)->delete();
+
+        $this->actingAs($student)->getJson("/scorm/progress/{$curriculum->id}")->assertForbidden();
+        $this->actingAs($student)->postJson("/scorm/progress/{$curriculum->id}", ['cmi' => ['core' => ['lesson_status' => 'passed']]])->assertForbidden();
+    }
+
+    /** Tools that bookmark by page (not in suspend_data) can offer to resume where the learner left. */
+    public function test_the_page_where_the_learner_left_is_kept(): void
+    {
+        $student = $this->student();
+        $curriculum = $this->scormCurriculum();
+        $this->enrol($student, $curriculum);
+        $this->actingAs($student)->postJson("/scorm/progress/{$curriculum->id}", ['cmi' => ['core' => ['lesson_status' => 'incomplete', 'lesson_location' => 'pagina-7']]])->assertOk();
+        $this->actingAs($student)->getJson("/scorm/progress/{$curriculum->id}")->assertJsonPath('cmi.core.lesson_location', 'pagina-7');
+    }
+
+    /** «Vista previa gratuita» on a SCORM lesson: opens in the package viewer (not in the video player) and needs no account. */
+    public function test_a_free_scorm_preview_opens_without_an_account(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake(getPrivateDisk());
+        $curriculum = $this->scormCurriculum();
+        $curriculum->update(['is_preview' => true, 'media_path' => "scorm/{$curriculum->id}/index.html"]);
+        \Illuminate\Support\Facades\Storage::disk(getPrivateDisk())->put("scorm/{$curriculum->id}/index.html", '<html>vista previa</html>');
+        $url = scormEntryUrl($curriculum->id, $curriculum->media_path, 1797000000);
+
+        $this->assertStringContainsString('/r1797000000/index.html', $url);
+        $this->get($url)->assertOk();
+        $curriculum->update(['is_preview' => false]);
+        $this->get($url)->assertRedirect(route('login'));
+    }
+
+    /** The browser keeps the files an hour, so a replaced package needs a new address (also for what it loads by relative path). */
+    public function test_a_replaced_package_gets_a_new_address(): void
+    {
+        $this->assertNotSame(scormEntryUrl(5, 'scorm/5/index.html', 1797000000), scormEntryUrl(5, 'scorm/5/index.html', 1797000900));
+        $this->assertStringEndsWith('?v=1797000000', scormEntryUrl(5, 'storage/scorm/5/index.html', 1797000000));
+        $this->assertStringEndsWith('/5/index.html', scormEntryUrl(5, 'scorm/5/index.html'));
+    }
+
+    /** The classroom offers both versions of the standard: a 2004 package looks for API_1484_11, not for API. */
+    public function test_the_bridge_answers_to_scorm_12_and_2004(): void
+    {
+        $js = file_get_contents(public_path('js/scorm-api-wrapper.js'));
+        foreach (['w.API = ', 'w.API_1484_11 = ', 'LMSInitialize', 'Initialize:', 'cmi.completion_status', 'cmi.success_status', 'cmi.core.lesson_status'] as $needle) {
+            $this->assertStringContainsString($needle, $js);
+        }
+    }
+
+    private function enrol($student, Curriculum $curriculum): void
+    {
+        Enrollment::firstOrCreate(['student_id' => $student->id, 'course_id' => $curriculum->section->course_id], ['tutor_id' => $curriculum->section->course->instructor_id, 'course_price' => 0, 'course_discount' => 0, 'status' => 'active']);
     }
 
     public function test_scorm_progress_endpoints_reject_guests(): void

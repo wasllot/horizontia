@@ -3,7 +3,7 @@
 return [
     // Basic details
     'basic_details'                                 => 'Detalles básicos',
-    'course_info'                                   => 'Establezca el título del curso, descripción, audiencia y otra información básica. Defina su curso con un título claro, descripción, público objetivo y detalles clave',
+    'course_info'                                   => 'Escribe un título claro, cuenta de qué trata el curso y para quién es.',
     'basic_details_info'                            => 'Establezca el título del curso, descripción, audiencia y otra información básica',
     'edit_again'                                    => 'Editar de nuevo',
     'course_title'                                  => 'Título del curso',
@@ -66,7 +66,7 @@ return [
     'course_cover'                                  => 'Portada del curso',
     'select_course_cover'                           => 'Seleccionar portada del curso',
     'media'                                         => 'Medios',
-    'select_category_upload'                        => 'Seleccione una categoría y suba medios del curso como miniaturas y videos: Elija una categoría y suba una miniatura y video promocional para atraer estudiantes.',
+    'select_category_upload'                        => 'Sube la imagen de portada y, si quieres, un video corto que presente el curso.',
     'add_course_thumbnail'                          => 'Agregar miniatura del curso',
     'add_promotional_video'                         => 'Agregar video promocional',
     'drop_image_here'                               => 'Suelte la imagen aquí',

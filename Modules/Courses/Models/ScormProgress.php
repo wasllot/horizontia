@@ -23,7 +23,16 @@ class ScormProgress extends Model
         'score_raw',
         'session_time',
         'suspend_data',
+        'lesson_location',
     ];
+
+    /** What a package reports when the learner is through with it ("failed" and "incomplete" leave the lesson open). */
+    public const DONE = ['passed', 'completed'];
+
+    public static function isDone(int $userId, int $curriculumId): bool
+    {
+        return static::where('user_id', $userId)->where('curriculum_id', $curriculumId)->whereIn('lesson_status', self::DONE)->exists();
+    }
 
     /**
      * Get the user that owns the progress.

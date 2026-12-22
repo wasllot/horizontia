@@ -194,7 +194,7 @@
                                                     </li>
                                                     <li>
                                                         <a href="{{ $course->enrolleesUrl() }}" data-testid="enrollees-link">
-                                                            <i class="am-icon-user-05"></i>
+                                                            <i class="am-icon-user-02"></i>
                                                             Inscritos
                                                         </a>
                                                     </li>
